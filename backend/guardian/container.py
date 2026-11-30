@@ -22,6 +22,7 @@ from guardian.stores.audit import AuditLog
 from guardian.stores.ledger import Ledger
 from guardian.stores.risk_memory import RiskMemory
 from guardian.stores.shield_stats import ShieldStats
+from guardian.stores.sqlite_db import StoreDB
 
 
 @dataclass
@@ -41,6 +42,7 @@ class Container:
     flow_a: FlowAGate = field(init=False)
     flow_b: FlowBOrchestrator = field(init=False)
     assistant: AssistantService = field(init=False)
+    store_db: StoreDB | None = None
     # Never passed to FlowAGate (Flow A must not call an LLM, Req 6.2).
     llm: LLMClient = field(init=False)
 
@@ -50,11 +52,14 @@ def build_container(settings: Settings) -> Container:
     fixtures_dir = resolve_fixtures_dir(settings.fixtures_dir)
     system_clock = SystemClock()
     wallet_provider = SandboxWalletProvider(fixtures_dir)
+    db = StoreDB(settings.store_db_path, settings.session_hash_secret) if settings.store_db_path.strip() else None
     container = Container(
         settings=settings,
-        risk_memory=RiskMemory(settings.risk_memory_ttl_hours, system_clock),
+        store_db=db,
+        shield_stats=ShieldStats(db),
+        risk_memory=RiskMemory(settings.risk_memory_ttl_hours, system_clock, db),
         audit=AuditLog(settings.audit_log_path),
-        ledger=Ledger(system_clock),
+        ledger=Ledger(system_clock, db),
         verdict_store=VerdictStore(system_clock),
         pending_confirm=PendingConfirmStore(system_clock),
         risk_provider=SandboxRiskProvider(fixtures_dir),

@@ -46,7 +46,8 @@ async def run_all(
     flow_a: list[float] = []
     flow_b: list[float] = []
     for scenario in scenarios:
-        settings = base.model_copy(update={"guardian_debug": scenario.requires_debug})
+        # Every run starts from empty stores: never read or write the persistent STORE_DB_PATH.
+        settings = base.model_copy(update={"guardian_debug": scenario.requires_debug, "store_db_path": ""})
         entry = ScenarioStats(scenario.id, scenario.group, runs, 0)
         for _ in range(runs):
             result = await run_scenario(scenario, settings)
