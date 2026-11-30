@@ -533,7 +533,7 @@ Services:
 - `ocr.ts`: `tesseract.js` worker `vie`, tạo lười và tái sử dụng; `langPath` trỏ `public/tessdata` nếu có.
 - `clipboard.ts`: `readClipboardOnce(event)` + `clipboardDedupe`.
 - `tts.ts`: chọn voice `vi-VN`, `rate = 0.8`, chờ `voiceschanged` tối đa 1 s rồi kết luận không hỗ trợ.
-- `session.ts`: `crypto.randomUUID()` lưu `sessionStorage`.
+- `session.ts`: `crypto.randomUUID()` lưu `localStorage` (một session cho mỗi thiết bị, task 33: cảnh báo ở tab này vẫn bảo vệ lần chuyển ở tab khác và bộ đếm còn sau khi đóng tab).
 - `share.ts`: đọc hộp thư Web Share Target từ Cache Storage.
 
 **Clipboard_Check.** Mặc định tắt (Req 3.1); trạng thái bật lưu `localStorage["guardian.clipboard.optin"]`. Chỉ đọc trong handler `openPopup` và `document.visibilitychange → visible`, không có `setInterval` (Req 3.3; test tĩnh kiểm tra `clipboard.ts` không dùng `setInterval`/`setTimeout` để đọc). Dedupe so SHA-256 của nội dung với hash lần trước (Req 3.4). Lỗi `NotAllowedError` thì hiện "Trình duyệt chưa cho phép đọc clipboard. Bạn hãy dán nội dung vào ô bên dưới." và focus ô dán (Req 3.5).

@@ -94,7 +94,7 @@ Quy ước chung cho mọi task:
 - [x] 4. Dashboard, bong bóng Guardian và khung popup quét (web)
   - [x] 4.1 Dựng service, type và store nền của web
     - `src/types/api.ts` khớp `schemas/api_models.py` của design (CheckResponse, UiHints, Signals, các request/response).
-    - `src/services/session.ts` (`crypto.randomUUID()` trong sessionStorage), `src/services/api.ts` (fetch có type, header `X-Guardian-Session`, timeout 10 s).
+    - `src/services/session.ts` (`crypto.randomUUID()` trong localStorage, đổi từ sessionStorage ở task 33.2), `src/services/api.ts` (fetch có type, header `X-Guardian-Session`, timeout 10 s).
     - `src/lib/amount.ts` mirror `parse_amount`/`format_vnd`.
     - `src/state/guardianStore.tsx`: context + useReducer cho trạng thái popup (open, mode, status, linked transaction), verdict gần nhất, `shieldStats` (tăng đồng bộ khi nhận verdict, bỏ qua verdict `from_demo`).
     - _Requirements: 1.7, 1.8, 16.9_
@@ -614,6 +614,13 @@ Quy ước chung cho mọi task:
     - _Requirements: 33.1, 40.1_
   - [x] 32.4 Responsive: tablet và desktop dùng bố cục 2 cột, popup thành hộp thoại giữa màn hình, bong bóng bám theo khung app; chụp ảnh 360/768/1280
     - _Requirements: 40.3_
+- [x] 33. Kiểm thử end-to-end trên Chrome thật và sửa lỗi phát hiện
+  - [x] 33.1 `web/scripts/e2e.mjs` (`npm run e2e`): 15 hành trình trên backend thật + bản build production + Chrome; fail khi có lỗi JS, console.error, HTTP 4xx/5xx hoặc request ra ngoài máy; nạp tiện ích thật vào Chromium
+    - _Requirements: 33.1, 35.1, 38.1, 40.2, 40.3_
+  - [x] 33.2 Sửa lỗi E2E bắt được: session theo thiết bị (localStorage), trả focus về bong bóng khi đóng popup, tiện ích nhận khung chat role=log có 1–2 tin, eval không ghi vào SQLite thật, favicon trang chat demo
+    - _Requirements: 29.1, 38.2, 40.2_
+  - [x] 33.3 Tài liệu: `docs/TESTING.md`, `docs/READINESS.md`, README
+    - _Requirements: 33.5_
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

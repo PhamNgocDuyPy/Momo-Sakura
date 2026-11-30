@@ -210,14 +210,18 @@ cd backend; .venv\Scripts\python.exe -m pytest -q
 cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 5 --k 3   # ghi eval_report.md
 cd web; npx vitest --run; npx tsc --noEmit
 cd extension; npx vitest --run; npx tsc --noEmit
+cd web; npm run e2e    # E2E: backend thật + bản build + Chrome thật, cần cổng 8000 trống
 ```
 
 | Bộ test | Kết quả gần nhất |
 |---|---|
 | Backend (unit, property Hypothesis, scenario, docs) | 642 pass |
 | Web (vitest) | 148 pass, `tsc` sạch, build OK |
-| Tiện ích Chrome (vitest) | 166 pass, `tsc` sạch, build OK |
+| Tiện ích Chrome (vitest) | 167 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
+| **E2E** (15 hành trình: dán một chạm, OCR ảnh, QR, Flow A, lệnh, lưu bền qua khởi động lại, responsive, bàn phím, tiện ích nạp thật) | **15/15 đạt** |
+
+Chi tiết từng bước E2E, yêu cầu chạy và các lỗi E2E đã bắt: [docs/TESTING.md](docs/TESTING.md). Đánh giá mức sẵn sàng so với định hướng "trợ lý thanh toán AI": [docs/READINESS.md](docs/READINESS.md).
 
 > **Ranh giới bằng chứng:** pass^3 = 100% với MockLLM chỉ chứng minh Control Plane chạy đúng. Độ ổn định của LLM thật phải đo lại với provider thật. Mọi số latency/chi phí trong spec PDF là mô phỏng trước triển khai.
 
@@ -228,12 +232,12 @@ Với provider thật, đặt `GUARDIAN_DEBUG=true` để chạy được T22 v�
 | Thành phần | Trạng thái |
 |---|---|
 | VietQR EMVCo + CRC-16 + fallback UTF-8 | Thật |
-| OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật |
+| OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật (E2E chạy trong Chrome, không gọi mạng) |
 | Che PII, prefilter injection, kiểm tra URL heuristic | Thật |
 | CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định, Anthropic / OpenAI-compatible qua `.env`, Bedrock stub) |
 | Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu, báo người thân qua `sms:` | Thật |
 | Lưu bền bộ đếm, Risk_Memory, sổ 24 giờ (SQLite) | Thật |
-| Tiện ích Chrome | Thật |
+| Tiện ích Chrome | Thật (E2E nạp `extension/dist` vào Chromium, chạy trên trang chat demo) |
 | NAPAS name inquiry, SIMO, GNN mule, fan-in | Sandbox (`fixtures/risk_sandbox.json`) |
 | Lịch sử ví, danh bạ, hóa đơn, gói định kỳ | Sandbox (`fixtures/wallet_sandbox.json`) |
 | Flow A trên giao dịch MoMo thật | Không; chạy trên màn chuyển tiền mô phỏng |
@@ -255,7 +259,8 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 ## Giới hạn và lộ trình
 
 - **Điện thoại:** web không đọc được màn hình app khác. Trải nghiệm đích là app Android có bong bóng nổi (`SYSTEM_ALERT_WINDOW`), chạm vào thì chụp màn hình (MediaProjection) và OCR; iOS dùng Share Extension. Không dùng Accessibility Service.
-- **Tiện ích trên site thật:** cách nhận diện khung chat mới kiểm trên trang chat giả và test tự động, chưa xác minh trên Zalo/Messenger thật.
+- **Tiện ích trên site thật:** cách nhận diện khung chat đã kiểm trong Chromium thật trên trang chat giả, chưa xác minh trên Zalo/Messenger thật (cần tài khoản thật).
+- **Trợ lý AI:** Planner và Quarantined LLM đã đủ lớp bảo vệ nhưng đang chạy MockLLM; ô lệnh là một lượt, chưa hội thoại nhiều lượt. Xem [docs/READINESS.md](docs/READINESS.md).
 - **LLM:** cần một provider thật chạy được; MockLLM chỉ là luật từ khóa.
 - **OCR:** tesseract là OCR đa năng; bước tiếp theo là OCR tiếng Việt chuyên dụng chạy CPU trong hạ tầng tại Việt Nam làm dự phòng khi độ tin cậy thấp.
 - **Dữ liệu rủi ro:** cần tích hợp SIMO/GNN/NAPAS nội bộ thay cho sandbox.
@@ -265,6 +270,8 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 ## Tài liệu
 
 - [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md) – luồng, đầu vào/đầu ra người dùng, thuật ngữ, toàn bộ mã RC_*, lộ trình mobile.
+- [docs/READINESS.md](docs/READINESS.md) – đánh giá mức sẵn sàng so với định hướng, việc cần làm để thành trợ lý AI thật.
+- [docs/TESTING.md](docs/TESTING.md) – các tầng kiểm thử, 15 hành trình E2E, lỗi E2E đã bắt.
 - [docs/BRAND.md](docs/BRAND.md) – bộ nhận diện: màu, chữ, thứ bậc nút, chuyển động. Token dùng chung ở `design/tokens.ts`.
 - [.kiro/specs/momo-guardian-web/](.kiro/specs/momo-guardian-web/) – requirements, design, tasks.
 - [PLAN.md](PLAN.md) – kế hoạch triển khai ban đầu.
