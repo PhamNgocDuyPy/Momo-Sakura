@@ -16,3 +16,7 @@ venv/
 # Web
 node_modules/
 dist/
+web/public/tesseract/
+web/screenshots/
+
+*.tsbuildinfo
