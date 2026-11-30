@@ -1,50 +1,75 @@
 # Kiro permissions for MoMo Guardian development.
-# Kiro does not let the agent write its own permissions. Copy this file yourself:
+# Kiro hard-denies agent writes to ~/.kiro/settings/, so copy this file yourself:
 #   Copy-Item .kiro\permissions.example.yaml $HOME\.kiro\settings\permissions.yaml
-# then restart the chat. Reference: https://kiro.dev/docs/permissions.md
+# then start a new chat. Reference: https://kiro.dev/docs/permissions.md
 # Deny/ask rules win over allow rules in every scope.
+
+# Built-in presets: edit-workspace = read/write files inside the workspace;
+# dev-shell = read-only shell, git write commands, npm, mkdir/touch/mv/cp, ls/cat/grep/echo.
+policies:
+  - edit-workspace
+  - dev-shell
+
 rules:
-  # Development commands the agent may run without asking.
+  - capability: fs_read
+    effect: allow
+
+  # Never touch secrets.
+  - capability: fs_write
+    match:
+      - "**/.env"
+      - "**/*.pem"
+      - "**/*.key"
+    effect: ask
+
+  - capability: web_fetch
+    match:
+      - "https://kiro.dev/*"
+      - "https://github.com/*"
+    effect: allow
+
+  # Project commands beyond dev-shell. Compound commands (; && | ) are split and
+  # every part must match, so common PowerShell helpers are listed too.
   - capability: shell
     match:
-      - "git status*"
-      - "git diff*"
-      - "git log*"
-      - "git show*"
-      - "git add *"
-      - "git commit *"
-      - "git switch *"
-      - "git branch*"
-      - "git fetch*"
-      - "git ls-files*"
-      - "git ls-remote*"
-      - "git grep *"
-      - "git check-ignore*"
-      - "git rev-parse*"
-      - "git config --get*"
-      - "git push -u origin feature/*"
-      - "git push origin feature/*"
-      - "npm install*"
-      - "npm ci*"
-      - "npm run *"
-      - "npm test*"
-      - "npx vitest*"
-      - "npx tsc*"
+      - "git *"
+      - "npm *"
+      - "npx *"
       - "node *"
       - ".venv\\Scripts\\python.exe *"
       - ".venv/bin/python *"
-      - "python -m *"
-      - "pip install *"
+      - "python *"
+      - "pip *"
+      - "uvicorn *"
       - "Get-ChildItem*"
       - "Get-Content*"
       - "Get-Item*"
+      - "Get-Process*"
       - "Select-String*"
       - "Select-Object*"
+      - "Where-Object*"
+      - "ForEach-Object*"
+      - "Sort-Object*"
+      - "Measure-Object*"
+      - "Format-Table*"
+      - "Out-String*"
+      - "Out-Null*"
+      - "Write-Output*"
       - "Test-Path*"
+      - "Resolve-Path*"
+      - "Join-Path*"
+      - "New-Item*"
+      - "Copy-Item*"
+      - "Move-Item*"
+      - "Add-Content*"
+      - "Set-Content*"
       - "Push-Location*"
       - "Pop-Location*"
       - "Set-Location*"
       - "cd *"
+      - "Invoke-WebRequest http://localhost*"
+      - "Invoke-RestMethod http://localhost*"
+      - "Start-Sleep*"
     effect: allow
 
   # Always ask first: destructive or irreversible commands.
@@ -58,6 +83,6 @@ rules:
       - "git clean *"
       - "git branch -D*"
       - "rm -rf*"
-      - "Remove-Item * -Recurse*"
+      - "Remove-Item*"
       - "npm publish*"
     effect: ask
