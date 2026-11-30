@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+﻿import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const jsqrMock = vi.hoisted(() => vi.fn());
@@ -194,5 +195,46 @@ describe("ocr", () => {
     await recognizeText("y");
     expect(tessMock.createWorker).toHaveBeenCalledTimes(1);
     expect(tessMock.createWorker.mock.calls[0]?.[0]).toBe("vie");
+  });
+
+  const okFile = () => new Response("x", { status: 200, headers: { "content-type": "application/octet-stream" } });
+  const mockWorker = () =>
+    tessMock.createWorker.mockResolvedValue({
+      recognize: vi.fn(async () => ({ data: { text: "" } })),
+      terminate: vi.fn(async () => undefined),
+    });
+
+  it("points langPath, workerPath and corePath at local files when they are bundled", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => okFile()));
+    mockWorker();
+    await getOcrWorker();
+    const opts = tessMock.createWorker.mock.calls[0]?.[2];
+    expect(opts).toEqual({ langPath: "/tessdata", workerPath: "/tesseract/worker.min.js", corePath: "/tesseract" });
+  });
+
+  it("does not trust the dev server's index.html fallback as a local file", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html></html>", { status: 200, headers: { "content-type": "text/html" } })),
+    );
+    mockWorker();
+    await getOcrWorker();
+    expect(tessMock.createWorker.mock.calls[0]?.[2]).toEqual({});
+  });
+
+  it("falls back to the CDN defaults for whatever is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => (String(url).startsWith("/tessdata") ? okFile() : new Response(null, { status: 404 }))),
+    );
+    mockWorker();
+    await getOcrWorker();
+    expect(tessMock.createWorker.mock.calls[0]?.[2]).toEqual({ langPath: "/tessdata" });
+  });
+
+  it("ships the Vietnamese traineddata where ocr.ts looks for it", () => {
+    const file = resolve(__dirname, "../public/tessdata/vie.traineddata.gz");
+    expect(existsSync(file)).toBe(true);
+    expect(readFileSync(file).subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]));
   });
 });
