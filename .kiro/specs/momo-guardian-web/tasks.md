@@ -594,6 +594,17 @@ Quy ước chung cho mọi task:
   - [x] 30.3 Tiện ích: ẩn mã RC_* sau "Chi tiết kỹ thuật", nút hành động luôn nhìn thấy khi thẻ dài
     - _Requirements: 35.6, 40.1_
 
+- [x] 31. Bộ nhận diện MoMo Guardian và rút gọn UI (rà soát lần 2 qua ảnh chụp)
+  - [x] 31.1 Bộ nhận diện: `design/tokens.ts` dùng chung cho web và tiện ích (thang màu hồng MoMo, màu tier, chữ, bo góc), font Be Vietnam Pro tự host, `docs/BRAND.md`
+    - _Requirements: 40.1_
+  - [x] 31.2 Popup Flow B: một nút chính "Dán & kiểm tra", ảnh và QR là hai nút phụ, ô nhập tay và quyền riêng tư thu gọn
+    - _Requirements: 15.1, 40.1_
+  - [x] 31.3 Thẻ kết quả: lý do trước, hành động sau; Calm Shield bỏ khung lồng, banner theo màu thương hiệu, nút gọi xếp gọn, hotline có khoảng cách
+    - _Requirements: 27.3, 27.4, 27.9, 27.10, 40.1_
+  - [x] 31.4 Dashboard: thẻ Lá chắn có trạng thái trống hướng dẫn, chi tiêu chỉ hiện top 5, giao dịch và hóa đơn thu gọn, cảnh báo bỏ chữ in hoa
+    - _Requirements: 4.1, 40.1_
+  - [x] 31.5 Tiện ích dùng chung token màu, test web và tiện ích xanh, chụp lại ảnh để kiểm
+    - _Requirements: 35.6, 40.1_
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

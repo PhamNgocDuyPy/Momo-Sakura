@@ -214,7 +214,7 @@ cd extension; npx vitest --run; npx tsc --noEmit
 | Bộ test | Kết quả gần nhất |
 |---|---|
 | Backend (unit, property Hypothesis, scenario, docs) | 637 pass |
-| Web (vitest) | 135 pass, `tsc` sạch, build OK |
+| Web (vitest) | 143 pass, `tsc` sạch, build OK |
 | Tiện ích Chrome (vitest) | 166 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
 
@@ -261,6 +261,7 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 ## Tài liệu
 
 - [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md) – luồng, đầu vào/đầu ra người dùng, thuật ngữ, toàn bộ mã RC_*, lộ trình mobile.
+- [docs/BRAND.md](docs/BRAND.md) – bộ nhận diện: màu, chữ, thứ bậc nút, chuyển động. Token dùng chung ở `design/tokens.ts`.
 - [.kiro/specs/momo-guardian-web/](.kiro/specs/momo-guardian-web/) – requirements, design, tasks.
 - [PLAN.md](PLAN.md) – kế hoạch triển khai ban đầu.
 - [CLAUDE.md](CLAUDE.md) – hướng dẫn và bất biến cho AI agent.
