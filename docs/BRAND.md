@@ -52,9 +52,14 @@ Quy tắc:
 |---|---|---|
 | ALLOW | "Chuyển ngay" | Mở app ngân hàng |
 | SOFT_FRICTION | "Tạm dừng & xác minh" | "Vẫn chuyển sau khi xác minh", chỉ mở sau thời gian chờ |
-| HARD_HOLD | "Tạm dừng & xác minh" | Nút gọi tổng đài, gọi người thân. Không có nút chuyển |
+| HARD_HOLD | "Tạm dừng & xác minh" | Gọi tổng đài, gọi người thân, "Nhắn cho … gọi lại cho bạn". Không có nút chuyển |
 
 Thứ tự trong thẻ kết quả: kết luận, lý do, câu hỏi tự kiểm tra, rồi mới đến nút.
+
+## Bố cục theo màn hình
+
+- Dưới 768px: một cột, popup là bottom sheet.
+- Từ 768px: khung rộng tối đa 768px (1024px từ 1024px), dashboard hai cột kiểu báo (đọc từ trên xuống từng cột), popup là hộp thoại giữa màn hình rộng 480px. Trang chuyển tiền giữ một cột rộng tối đa 576px.
 
 ## Chuyển động
 

@@ -85,7 +85,7 @@ backend/            FastAPI + Python
     features/       Tính năng F2–F7 (danh bạ, chia bill, chi tiêu, hóa đơn, giá, khuyến mãi)
     providers/      Sandbox provider và đồng hồ
     schemas/        Pydantic (extra="forbid")
-    stores/         Risk_Memory, audit, ledger, shield stats
+    stores/         Risk_Memory, audit, ledger, shield stats (SQLite tùy chọn qua STORE_DB_PATH)
     reason_codes.py Registry duy nhất cho mọi mã RC_*
   eval/             Eval harness pass^k
   tests/            unit, property (Hypothesis), scenarios, docs
@@ -122,7 +122,8 @@ npm run build
 Chạy trong hai cửa sổ riêng:
 
 ```powershell
-# Cửa sổ 1 – backend. Chạy từ trong thư mục backend/, một tiến trình (store nằm trong bộ nhớ)
+# Cửa sổ 1 – backend. Chạy từ trong thư mục backend/, một tiến trình. Với STORE_DB_PATH (có sẵn trong .env.example),
+# bộ đếm Lá chắn, Risk_Memory và sổ 24 giờ lưu ở var/guardian.db nên khởi động lại không mất.
 cd backend
 .\.venv\Scripts\Activate.ps1
 uvicorn guardian.main:app --port 8000
@@ -132,7 +133,7 @@ cd web
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Kiểm tra backend: `GET http://localhost:8000/api/health`.
+Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Giao diện co giãn: một cột trên điện thoại, hai cột trên tablet và desktop, popup thành hộp thoại giữa màn hình. Kiểm tra backend: `GET http://localhost:8000/api/health`.
 
 OCR chạy offline: `npm install`/`npm run build` tự chép worker và core của tesseract vào `web/public/tesseract` (`scripts/copy-ocr-assets.mjs`); dữ liệu tiếng Việt `web/public/tessdata/vie.traineddata.gz` có sẵn trong repo.
 
@@ -149,12 +150,12 @@ Không commit `.env`. Khi thêm biến cấu hình, cập nhật `.env.example`.
 
 1. **Dashboard:** chi tiêu theo danh mục, ngân sách, hóa đơn, cảnh báo F7, thẻ "Lá chắn".
 2. **Bong bóng Guardian → "Dán & kiểm tra":** sao chép tin nhắn rồi chạm một lần.
-   - Tin giả công an (T01) → thẻ đỏ HARD_HOLD, Calm Shield.
+   - Tin giả công an (T01) → thẻ đỏ HARD_HOLD, Calm Shield, nút gọi tổng đài / người thân và "Nhắn cho Mẹ gọi lại cho bạn" (tin nhắn soạn sẵn, không kèm nội dung tin lừa).
    - "Chuyển gấp cho em 100k đi chị, em vừa mới đổi tài khoản…" → thẻ vàng, câu hỏi "gọi lại qua số cũ", chờ 30 giây.
    - "ck t 2 lít vào stk … VCB nha, tiền cơm" → "Chuyển ngay" mở form điền sẵn rồi qua Flow A.
 3. **Màn chuyển tiền:** chuyển cho tài khoản mule → HARD_HOLD dưới 200 ms kèm "Mở chặn nhanh"; ba lần 9,8 triệu → cảnh báo chia nhỏ; người nhận mới → 4 nút hỏi ngữ cảnh.
 4. **Ô lệnh:** "chuyển 200k cho Lan" → hỏi chọn Lan nào; "tháng này cà phê hết bao nhiêu?" → câu trả lời + biểu đồ.
-5. **Trang `/demo`:** chạy từng kịch bản hoặc "Chạy tất cả" (không tính vào thẻ Lá chắn).
+5. **Trang `/demo`:** chạy từng kịch bản hoặc "Chạy tất cả" (không tính vào thẻ Lá chắn). Ô "Kịch bản demo" trên dashboard mặc định ẩn để app giống sản phẩm thật; mở `/?demo=1` (hoặc vào `/demo`) để hiện, `/?demo=0` để ẩn.
 6. **Tiện ích Chrome trên `/demo-chat.html`:** chạm bong bóng → lớp quét phủ lên khung chat; bật "Tự động bảo vệ" rồi bấm "Mô phỏng tin nhắn mới".
 
 ## Tiện ích Chrome
@@ -213,8 +214,8 @@ cd extension; npx vitest --run; npx tsc --noEmit
 
 | Bộ test | Kết quả gần nhất |
 |---|---|
-| Backend (unit, property Hypothesis, scenario, docs) | 637 pass |
-| Web (vitest) | 143 pass, `tsc` sạch, build OK |
+| Backend (unit, property Hypothesis, scenario, docs) | 642 pass |
+| Web (vitest) | 148 pass, `tsc` sạch, build OK |
 | Tiện ích Chrome (vitest) | 166 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
 
@@ -230,7 +231,8 @@ Với provider thật, đặt `GUARDIAN_DEBUG=true` để chạy được T22 v�
 | OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật |
 | Che PII, prefilter injection, kiểm tra URL heuristic | Thật |
 | CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định, Anthropic / OpenAI-compatible qua `.env`, Bedrock stub) |
-| Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu | Thật |
+| Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu, báo người thân qua `sms:` | Thật |
+| Lưu bền bộ đếm, Risk_Memory, sổ 24 giờ (SQLite) | Thật |
 | Tiện ích Chrome | Thật |
 | NAPAS name inquiry, SIMO, GNN mule, fan-in | Sandbox (`fixtures/risk_sandbox.json`) |
 | Lịch sử ví, danh bạ, hóa đơn, gói định kỳ | Sandbox (`fixtures/wallet_sandbox.json`) |
@@ -257,6 +259,8 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 - **LLM:** cần một provider thật chạy được; MockLLM chỉ là luật từ khóa.
 - **OCR:** tesseract là OCR đa năng; bước tiếp theo là OCR tiếng Việt chuyên dụng chạy CPU trong hạ tầng tại Việt Nam làm dự phòng khi độ tin cậy thấp.
 - **Dữ liệu rủi ro:** cần tích hợp SIMO/GNN/NAPAS nội bộ thay cho sandbox.
+- **Lưu trữ:** SQLite một tiến trình, chưa có đăng nhập; session là mã ngẫu nhiên lưu trên trình duyệt. Khóa tài khoản trong DB lưu dạng HMAC. Verdict và xác nhận tên vẫn chỉ trong bộ nhớ vì sống vài phút.
+- **Báo người thân:** dùng liên kết `sms:`/`tel:` của điện thoại, Guardian không tự gửi tin; trên máy tính không có app nhắn tin thì liên kết không mở được.
 
 ## Tài liệu
 

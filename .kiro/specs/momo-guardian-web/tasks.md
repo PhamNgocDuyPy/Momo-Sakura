@@ -605,6 +605,15 @@ Quy ước chung cho mọi task:
     - _Requirements: 4.1, 40.1_
   - [x] 31.5 Tiện ích dùng chung token màu, test web và tiện ích xanh, chụp lại ảnh để kiểm
     - _Requirements: 35.6, 40.1_
+- [x] 32. Hoàn thiện để dùng được: lưu bền, báo người thân, chế độ demo, responsive
+  - [x] 32.1 Backend: `STORE_DB_PATH` lưu bộ đếm Lá chắn, Risk_Memory và sổ 24 giờ vào SQLite (khóa tài khoản lưu dạng HMAC), `/api/health` báo `store`
+    - _Requirements: 4.1, 7.1, 29.1_
+  - [x] 32.2 Báo người thân: khi HARD_HOLD hoặc Calm Shield, nút nhắn tin `sms:` soạn sẵn cho Trusted_Contact (không kèm nội dung tin lừa); backend gửi Trusted_Contact cả khi HARD
+    - _Requirements: 27.9_
+  - [x] 32.3 Chế độ demo: ô "Kịch bản demo" chỉ hiện khi bật `?demo=1` (lưu trong máy), tắt bằng `?demo=0`; trang `/demo` vẫn mở trực tiếp được
+    - _Requirements: 33.1, 40.1_
+  - [x] 32.4 Responsive: tablet và desktop dùng bố cục 2 cột, popup thành hộp thoại giữa màn hình, bong bóng bám theo khung app; chụp ảnh 360/768/1280
+    - _Requirements: 40.3_
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.
