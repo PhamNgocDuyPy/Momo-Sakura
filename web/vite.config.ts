@@ -8,7 +8,8 @@ const proxy = { "/api": { target: apiTarget, changeOrigin: true } };
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy },
+  // design/tokens.ts sits next to web/ and is shared with the extension.
+  server: { proxy, fs: { allow: [".."] } },
   preview: { proxy },
   test: {
     environment: "jsdom",
