@@ -12,6 +12,7 @@ export function mountGuardian(css: string, doc: Document = document): { host: HT
   const style = doc.createElement("style");
   style.textContent = css;
   const mountPoint = doc.createElement("div");
+  mountPoint.className = "guardian-root";
   shadow.append(style, mountPoint);
   doc.documentElement.append(host);
   const root = createRoot(mountPoint);

@@ -106,11 +106,13 @@ function makeChip(doc: Document, onClick: () => void): HTMLElement {
   const shadow = host.attachShadow({ mode: "open" });
   const style = doc.createElement("style");
   style.textContent = `
-    button { all: initial; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px;
-      cursor: pointer; font: 600 11px/1.2 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 999px; padding: 3px 8px; }
-    button:hover { background: #fde68a; }
-    button:focus-visible { outline: 2px solid #b45309; outline-offset: 1px; }
+    button { all: initial; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 4px;
+      min-height: 32px; cursor: pointer; font: 600 13px/1.25 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #78350f; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 999px; padding: 4px 12px; }
+    /* 44px touch target around the 32px chip */
+    button::after { content: ""; position: absolute; inset: -6px -2px; }
+    button:hover { background: #fef3c7; }
+    button:focus-visible { outline: 2px solid #d4489a; outline-offset: 2px; }
   `;
   const btn = doc.createElement("button");
   btn.type = "button";

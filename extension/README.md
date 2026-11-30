@@ -64,3 +64,9 @@ Backend chỉ được gọi từ service worker (`host_permissions`), không t�
 ## CORS
 
 Service worker gọi backend bằng `host_permissions` nên không cần cấu hình CORS ở backend. Nếu Chrome vẫn chặn (thường do đổi sang địa chỉ khác mà chưa cấp quyền), cấp quyền khi Chrome hỏi ở trang Options, hoặc thêm địa chỉ đó vào `host_permissions` trong `public/manifest.json` rồi build lại. Mục này chưa được thử trên Chrome thật.
+
+## Quét ảnh màn hình (Requirement 39)
+- Kích hoạt: nút "Quét ảnh màn hình" cạnh bong bóng, menu chuột phải (trên trang), **Alt+Shift+G**, hoặc bấm biểu tượng tiện ích. Menu, phím tắt và biểu tượng dùng `activeTab` nên luôn chụp được. Nút trong trang cần quyền tùy chọn `<all_urls>`: cấp trong trang Cài đặt (mục "Quét ảnh màn hình"); chưa cấp thì Guardian báo dùng Alt+Shift+G hoặc chuột phải. `<all_urls>` không bao giờ là quyền bắt buộc.
+- Luồng: service worker `captureVisibleTab` -> offscreen document (`offscreen.html`, jsQR + tesseract.js `vie`) -> Flow B. Có QR thì gửi `qr_payload` với `origin = QR_IMAGE`, không thì gửi chữ OCR với `origin = OCR` (backend áp R2, kết quả có ghi chú xác nhận tên người nhận trên web). Ảnh không rời khỏi máy; OCR tối đa 30 giây.
+- Worker, lõi WASM (bản LSTM) và `vie.traineddata.gz` được chép vào `dist/tesseract/` bởi `scripts/tesseract-assets.mjs` khi build; không tải gì từ mạng.
+- Kiểm tra giao diện bằng ảnh chụp: `npm run screenshots` (cần Chrome đã cài; dùng playwright-core, cổng 4180, tự tắt server) -> `screenshots/` (đã gitignore).
