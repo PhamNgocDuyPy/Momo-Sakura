@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+﻿import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { UiHints } from "../../types/api";
 import { findVietnameseVoice, speak, stopSpeaking } from "../../services/tts";
 
@@ -66,17 +66,15 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
     <CalmContext.Provider value={true}>
       <div
         data-testid="calm-shield"
-        className="space-y-3 rounded-2xl border-2 border-slate-900 bg-white p-3 text-[1.125rem] leading-relaxed text-slate-900"
+        className="space-y-3 rounded-card border-2 border-slate-900 bg-white p-3 text-[1.125rem] leading-relaxed text-slate-900"
       >
         <p
           role="alert"
           data-testid="calm-banner"
-          className="rounded-xl bg-slate-900 px-3 py-3 text-[1.25rem] font-bold text-white"
+          className="rounded-btn bg-slate-900 px-3 py-3 text-[1.25rem] font-bold text-white"
         >
           {CALM_BANNER_VI}
         </p>
-
-        {children}
 
         <button
           type="button"
@@ -85,16 +83,17 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
             setPaused(true);
             onPause?.();
           }}
-          className="w-full rounded-xl bg-pink-700 px-4 py-4 text-[1.25rem] font-bold text-white shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-pink-300"
+          className="min-h-tap w-full rounded-btn bg-momo px-4 py-4 text-[1.25rem] font-bold text-white shadow hover:bg-momo-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2"
         >
           Tạm dừng &amp; xác minh
         </button>
-
         {paused && (
-          <p data-testid="calm-paused" role="status" className="rounded-xl bg-amber-100 p-3 font-semibold text-amber-950">
+          <p data-testid="calm-paused" role="status" className="rounded-btn bg-amber-100 p-3 font-semibold text-amber-950">
             Bạn chưa cần làm gì thêm. Hãy gọi người thân hoặc tổng đài để xác minh trước khi chuyển tiền.
           </p>
         )}
+
+        {children}
 
         {callTargets.length > 0 && (
           <div className="flex flex-col gap-2" data-testid="calm-call-list">
@@ -102,7 +101,7 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
               <a
                 key={t.key}
                 href={telHref(t.phone)}
-                className="block rounded-xl border-2 border-slate-900 px-4 py-3 text-center font-bold text-slate-900"
+                className="block min-h-tap rounded-btn border-2 border-slate-900 px-4 py-3 text-center font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2"
               >
                 {t.label}
               </a>
@@ -115,7 +114,7 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
             type="button"
             data-testid="calm-read-aloud"
             onClick={readAloud}
-            className="w-full rounded-xl border border-slate-400 px-4 py-3 font-semibold text-slate-800"
+            className="min-h-tap w-full rounded-btn border border-slate-500 px-4 py-3 font-semibold text-slate-800"
           >
             Đọc to cho tôi nghe
           </button>
@@ -126,7 +125,7 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
             type="button"
             data-testid="calm-continue"
             onClick={onContinue}
-            className="w-full px-4 py-2 text-base text-slate-400 underline"
+            className="min-h-tap w-full px-4 py-2 text-base text-slate-600 underline"
           >
             Tôi đã hiểu, tiếp tục
           </button>

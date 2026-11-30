@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+﻿import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useGuardian } from "../../state/guardianStore";
 import { api, ApiError } from "../../services/api";
 import { streamFlowBCheck } from "../../services/ndjson";
@@ -36,11 +36,16 @@ import ResultCard from "./ResultCard";
 import DecisionTrace from "./DecisionTrace";
 import NameConfirm from "./NameConfirm";
 import CalmShield from "./CalmShield";
-import TransferNowButton, { type TransferNavState } from "./TransferNowButton";
+import TierActions from "./TierActions";
+import { canShowTransferNow, type TransferNavState } from "./TransferNowButton";
 import ContactPicker from "./ContactPicker";
 import SpendAnswer from "./SpendAnswer";
 import BillSplit from "../split/BillSplit";
-import BankHandoff from "../transfer/BankHandoff";
+import Button, { buttonClass } from "../ui/Button";
+import IconButton from "../ui/IconButton";
+import Skeleton from "../ui/Skeleton";
+import { CloseIcon } from "../ui/icons";
+import { useDialogFocus } from "../ui/useDialogFocus";
 
 export const MAX_CONTENT_CHARS = 4000;
 
@@ -107,7 +112,11 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
   const [camera, setCamera] = useState<MediaStream | null>(null);
   const [confirmToken, setConfirmToken] = useState<string | null>(null);
   const [calmDismissed, setCalmDismissed] = useState(false);
+  const [retry, setRetry] = useState<"submit" | "command" | null>(null);
+  const reduceMotion = useReducedMotion();
 
+  const dialogRef = useRef<HTMLElement>(null);
+  const lastContentRef = useRef<FlowBContent | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const pasteRef = useRef<HTMLTextAreaElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -127,6 +136,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
     setConfirmToken(null);
     setCalmDismissed(false);
     setCommandResult(null);
+    setRetry(null);
   }, []);
 
   const submit = useCallback(
@@ -138,6 +148,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      lastContentRef.current = content;
       resetResults();
       // Stage 1 is local: the animation shows immediately, before any network round trip.
       dispatch({ type: "SET_STATUS", status: "stage1" });
@@ -171,6 +182,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
       } catch (e) {
         if (controller.signal.aborted) return;
         setNotice(errorText(e));
+        setRetry("submit");
         dispatch({ type: "SET_STATUS", status: "error" });
       }
     },
@@ -180,6 +192,8 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
   submitRef.current = submit;
 
   const close = (): void => dispatch({ type: "CLOSE_POPUP" });
+  // Focus moves into the sheet on open, Tab stays inside, Esc closes, focus returns to the opener (Req 40.2).
+  useDialogFocus(open, dialogRef, close);
 
   // Closing the popup cancels in-flight work and clears local results.
   useEffect(() => {
@@ -329,6 +343,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
     if (text === "" || commandBusy) return;
     setCommandBusy(true);
     setNotice(null);
+    setRetry(null);
     setCommandResult(null);
     try {
       const res = await api.assistantCommand(text.slice(0, 200));
@@ -344,9 +359,17 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
       setCommandResult(r);
     } catch (e) {
       setNotice(errorText(e));
+      setRetry("command");
     } finally {
       setCommandBusy(false);
     }
+  };
+  const retryLast = (): void => {
+    const kind = retry;
+    setRetry(null);
+    setNotice(null);
+    if (kind === "command") void runCommand();
+    else if (kind === "submit" && lastContentRef.current) void submitRef.current(lastContentRef.current);
   };
   const pickContact = (c: ResolvedContact): void => {
     const from = commandResult?.type === "TRANSFER_RESOLUTION" ? commandResult.prefill : null;
@@ -359,7 +382,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
     }
     if (r.type === "OPEN_MODE") {
       return r.message_vi ? (
-        <p data-testid="command-message" className="rounded-lg bg-pink-50 p-2 text-sm text-pink-900">
+        <p data-testid="command-message" className="rounded-btn bg-momo-tint p-3 text-sm text-slate-900">
           {r.message_vi}
         </p>
       ) : null;
@@ -367,7 +390,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
     // NOT_FOUND, NEEDS_AMOUNT, REPHRASE (and RESOLVED when the host cannot open TransferPage).
     const examples = r.type === "REPHRASE" && r.examples_vi.length > 0 ? r.examples_vi : [...COMMAND_EXAMPLES_VI];
     return (
-      <div data-testid="command-message" className="space-y-1 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+      <div data-testid="command-message" className="space-y-1 rounded-btn border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
         <p>{r.message_vi}</p>
         <p className="text-xs font-medium">Bạn có thể thử:</p>
         <ul className="list-disc pl-5 text-xs">
@@ -425,18 +448,21 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
         <div
           role="alert"
           data-testid="red-alert"
-          className="rounded-lg border border-red-400 bg-red-100 p-3 text-sm font-semibold text-red-800"
+          className="rounded-btn border border-red-300 bg-red-50 p-3 text-base font-semibold text-red-800"
         >
           {MSG.redAlert}
         </div>
       )}
       {!stage2.red_alert && (
-        <p data-testid="stage2-neutral" className="rounded-lg bg-slate-100 p-2 text-sm text-slate-700">
+        <p data-testid="stage2-neutral" className="rounded-btn bg-slate-100 p-3 text-sm text-slate-700">
           {MSG.analyzing}
         </p>
       )}
     </div>
   );
+
+  const softGate = Boolean(onTransferNow) && !interrupted && !nameConf && finalResp !== null && canShowTransferNow(finalResp);
+  const secondaryBtn = buttonClass("secondary", "flex-1", "sm");
 
   return (
     <AnimatePresence>
@@ -450,36 +476,48 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
         >
           <div className="absolute inset-0 bg-slate-900/50" onClick={close} aria-hidden="true" />
           <motion.section
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Guardian"
+            tabIndex={-1}
             data-testid="scan-popup"
-            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 shadow-2xl"
+            className="relative max-h-[90vh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] bg-white px-4 pb-6 pt-2 shadow-2xl focus:outline-none"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Guardian kiểm tra giúp bạn</h2>
-              <button
-                type="button"
-                aria-label="Đóng"
-                className="rounded-full px-2 py-1 text-slate-500 hover:bg-slate-100"
-                onClick={close}
-              >
-                ✕
-              </button>
+            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-300" />
+            <div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center justify-between bg-white px-4 py-1">
+              <h2 className="text-lg font-bold text-slate-900">Guardian kiểm tra giúp bạn</h2>
+              <IconButton aria-label="Đóng" onClick={close}>
+                <CloseIcon className="h-5 w-5" />
+              </IconButton>
             </div>
 
+            {/* Announces scan progress and the end of a check to screen readers. */}
+            <p className="sr-only" role="status" aria-live="polite" data-testid="scan-live">
+              {scanning ? "Guardian đang kiểm tra." : finalResp ? "Đã có kết quả kiểm tra." : ""}
+            </p>
+
             {notice && (
-              <p data-testid="popup-notice" role="status" className="mb-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
-                {notice}
-              </p>
+              <div
+                data-testid="popup-notice"
+                role="status"
+                className="mb-3 space-y-2 rounded-btn border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+              >
+                <p>{notice}</p>
+                {retry && (
+                  <Button variant="secondary" data-testid="popup-retry" onClick={retryLast}>
+                    Thử lại
+                  </Button>
+                )}
+              </div>
             )}
 
             {MODE_HINT_VI[mode] && (
-              <p data-testid="mode-hint" className="mb-3 rounded-lg bg-pink-50 p-2 text-sm text-pink-900">
+              <p data-testid="mode-hint" className="mb-3 rounded-btn bg-momo-tint p-3 text-sm text-slate-900">
                 {MODE_HINT_VI[mode]}
               </p>
             )}
@@ -492,7 +530,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
               <div className="space-y-3">
                 {provisional}
                 {interrupted && (
-                  <p data-testid="stream-interrupted" className="rounded-lg bg-slate-100 p-2 text-sm text-slate-700">
+                  <p data-testid="stream-interrupted" className="rounded-btn bg-slate-100 p-3 text-sm text-slate-700">
                     {MSG.interrupted}
                   </p>
                 )}
@@ -504,25 +542,15 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                       onContinue={() => setCalmDismissed(true)}
                       dismissed={calmDismissed}
                     >
-                      <ResultCard response={finalResp}>
-                        {onTransferNow && !interrupted && !nameConf && (
-                          <TransferNowButton
-                            response={finalResp}
-                            confirmationToken={confirmToken}
-                            onTransfer={onTransferNow}
-                          />
-                        )}
-                        {finalResp.prefill?.bank_bin && finalResp.prefill.account_number && (
-                          <BankHandoff
-                            verdictId={finalResp.verdict_id}
-                            tier={finalResp.verdict.decision_tier}
-                            handoffAllowed={finalResp.ui_hints.handoff_allowed}
-                            bankBin={finalResp.prefill.bank_bin}
-                            accountNumber={finalResp.prefill.account_number}
-                            amountVnd={finalResp.prefill.amount_vnd}
-                            memo={finalResp.prefill.memo}
-                          />
-                        )}
+                      <ResultCard
+                        response={finalResp}
+                        showQuestions={!(softGate && finalResp.verdict.decision_tier === "SOFT_FRICTION")}
+                      >
+                        <TierActions
+                          response={finalResp}
+                          confirmationToken={confirmToken}
+                          {...(onTransferNow && !interrupted && !nameConf ? { onTransfer: onTransferNow } : {})}
+                        />
                       </ResultCard>
                     </CalmShield>
                     {nameConf && (
@@ -547,46 +575,44 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
 
                 {camera && (
                   <div className="space-y-2">
-                    <video ref={videoRef} data-testid="qr-video" muted playsInline className="w-full rounded-lg bg-black" />
-                    <button
-                      type="button"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                      onClick={() => setCamera(null)}
-                    >
+                    <video ref={videoRef} data-testid="qr-video" muted playsInline className="w-full rounded-card bg-black" />
+                    <Button variant="secondary" block onClick={() => setCamera(null)}>
                       Dừng quét
-                    </button>
+                    </Button>
                   </div>
                 )}
 
-                <button
-                  type="button"
+                <Button
                   data-testid="paste-and-check"
-                  className="w-full rounded-xl bg-gradient-to-r from-pink-600 to-fuchsia-600 px-4 py-4 text-base font-semibold text-white shadow-md"
+                  block
+                  size="lg"
+                  className="shadow-md"
                   onClick={() => void pasteAndCheck()}
                 >
                   Dán &amp; kiểm tra
-                </button>
-                <p className="text-center text-xs text-slate-500">
+                </Button>
+                <p className="text-center text-sm text-slate-600">
                   Sao chép tin nhắn rồi bấm nút trên, không cần nhấn giữ để dán.
                 </p>
 
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-slate-700">Dán nội dung cần kiểm tra</span>                  <textarea
+                  <span className="mb-1 block font-medium text-slate-800">Dán nội dung cần kiểm tra</span>
+                  <textarea
                     ref={pasteRef}
-                    className="h-24 w-full rounded-lg border border-slate-300 p-2 text-sm"
+                    className="h-24 w-full rounded-btn border border-slate-300 p-3 text-base placeholder:text-slate-500"
                     placeholder="Dán tin nhắn, đường dẫn hoặc thông tin chuyển khoản…"
                     value={pasted}
                     onChange={(e) => setPasted(e.target.value)}
                   />
                 </label>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  block
                   disabled={pasted.trim().length === 0}
-                  className="w-full rounded-lg border border-pink-300 px-3 py-2 text-sm font-medium text-pink-700 disabled:border-slate-200 disabled:text-slate-400"
                   onClick={() => void submit({ origin: "PASTE", text: pasted })}
                 >
                   Kiểm tra nội dung
-                </button>
+                </Button>
                 <form
                   data-testid="command-form"
                   className="space-y-2"
@@ -596,34 +622,40 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                   }}
                 >
                   <label className="block text-sm">
-                    <span className="mb-1 block font-medium text-slate-700">Hoặc gõ lệnh</span>
+                    <span className="mb-1 block font-medium text-slate-800">Hoặc gõ lệnh</span>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         maxLength={200}
                         aria-label="Lệnh cho Guardian"
-                        className="min-w-0 flex-1 rounded-lg border border-slate-300 p-2 text-sm"
+                        className="min-h-tap min-w-0 flex-1 rounded-btn border border-slate-300 px-3 text-base placeholder:text-slate-500"
                         placeholder="Ví dụ: chuyển cho Lan 2 lít"
                         value={command}
                         onChange={(e) => setCommand(e.target.value)}
                         onPaste={onCommandPaste}
                       />
-                      <button
+                      <Button
                         type="submit"
                         data-testid="command-send"
                         disabled={command.trim() === "" || commandBusy}
-                        className="shrink-0 rounded-lg bg-pink-600 px-3 text-sm font-medium text-white disabled:bg-slate-300"
+                        size="sm"
+                        className="shrink-0"
                       >
                         {commandBusy ? "Đang gửi…" : "Gửi"}
-                      </button>
+                      </Button>
                     </div>
                   </label>
+                  {commandBusy && (
+                    <div data-testid="command-loading" aria-hidden="true">
+                      <Skeleton className="h-20 w-full rounded-card" />
+                    </div>
+                  )}
                   {commandResult && renderCommandResult(commandResult)}
                 </form>
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    className="flex-1 rounded-lg border border-pink-300 px-3 py-2 text-sm font-medium text-pink-700"
+                    className={secondaryBtn}
                     onClick={() => {
                       qrFileModeRef.current = false;
                       fileRef.current?.click();
@@ -631,11 +663,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                   >
                     Chọn / chụp ảnh
                   </button>
-                  <button
-                    type="button"
-                    className="flex-1 rounded-lg border border-pink-300 px-3 py-2 text-sm font-medium text-pink-700"
-                    onClick={() => void startQr()}
-                  >
+                  <button type="button" className={secondaryBtn} onClick={() => void startQr()}>
                     Quét QR
                   </button>
                   <input
@@ -652,7 +680,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                     }}
                   />
                 </div>
-                <div className="divide-y divide-slate-100 rounded-lg bg-slate-50 px-3">
+                <div className="divide-y divide-slate-200 rounded-card bg-slate-50 px-3">
                   <ConsentToggle checked={consent} onChange={setConsent} />
                   <ClipboardToggle checked={clipboardCheck} onChange={onClipboardToggle} />
                 </div>

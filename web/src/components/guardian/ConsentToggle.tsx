@@ -8,18 +8,18 @@ interface SwitchRowProps {
 
 function SwitchRow({ id, label, description, checked, onChange }: SwitchRowProps) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 py-2">
+    <label htmlFor={id} className="flex min-h-tap cursor-pointer items-start gap-3 py-3">
       <input
         id={id}
         type="checkbox"
         role="switch"
-        className="mt-1 h-4 w-4 accent-pink-600"
+        className="mt-0.5 h-6 w-6 shrink-0 accent-momo"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="text-sm">
         <span className="block font-medium text-slate-800">{label}</span>
-        <span className="block text-xs text-slate-500">{description}</span>
+        <span className="block text-xs text-slate-600">{description}</span>
       </span>
     </label>
   );

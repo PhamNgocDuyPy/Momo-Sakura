@@ -7,6 +7,7 @@ import type {
   SplitComputeResponse,
   SplitParticipant,
 } from "../../types/api";
+import Button from "../ui/Button";
 import SplitShareCard from "./SplitShareCard";
 
 export const MAX_PEOPLE = 20;
@@ -28,7 +29,7 @@ interface Props {
   totalVnd: number | null;
 }
 
-const INPUT = "w-full rounded-lg border border-slate-300 px-2 py-2 text-sm";
+const INPUT = "min-h-tap w-full rounded-btn border border-slate-300 px-3 py-2 text-base";
 
 function toRows(items: ReceiptItem[]): Row[] {
   return items.slice(0, MAX_ITEMS).map((it, i) => ({
@@ -150,13 +151,13 @@ export default function BillSplit({ items, totalVnd }: Props) {
   const nameOf = (id: string): string => people.find((p) => p.id === id)?.display_name ?? id;
 
   return (
-    <section data-testid="bill-split" aria-label="Chia hóa đơn" className="space-y-4 rounded-xl border border-pink-200 bg-white p-3">
+    <section data-testid="bill-split" aria-label="Chia hóa đơn" className="space-y-4 rounded-card border border-slate-200 bg-white p-4">
       <h3 className="text-base font-semibold text-slate-900">Chia hóa đơn</h3>
 
       <div className="space-y-2">
         <p className="text-sm font-medium text-slate-700">Các món (bạn có thể sửa)</p>
         {rows.map((r, i) => (
-          <div key={r.uid} data-testid={`item-row-${i}`} className="space-y-1 rounded-lg bg-slate-50 p-2">
+          <div key={r.uid} data-testid={`item-row-${i}`} className="space-y-2 rounded-btn bg-slate-50 p-2">
             <div className="flex gap-2">
               <input
                 aria-label={`Tên món ${i + 1}`}
@@ -167,10 +168,10 @@ export default function BillSplit({ items, totalVnd }: Props) {
               <button
                 type="button"
                 aria-label={`Xóa món ${i + 1}`}
-                className="rounded-lg px-2 text-slate-500 hover:bg-slate-200"
+                className="inline-flex min-h-tap min-w-tap shrink-0 items-center justify-center rounded-btn text-slate-600 hover:bg-slate-200"
                 onClick={() => removeRow(r.uid)}
               >
-                ✕
+                <span aria-hidden="true">✕</span>
               </button>
             </div>
             <div className="flex gap-2">
@@ -189,7 +190,7 @@ export default function BillSplit({ items, totalVnd }: Props) {
                 onChange={(e) => editRow(r.uid, { price: e.target.value })}
               />
             </div>
-            {parsed[i] === null && <p className="text-xs text-red-700">Kiểm tra lại tên, số lượng (1–99) và đơn giá.</p>}
+            {parsed[i] === null && <p className="text-xs text-red-800">Kiểm tra lại tên, số lượng (1–99) và đơn giá.</p>}
             {mode === "BY_ITEM" && (
               <div className="flex flex-wrap gap-1 pt-1" role="group" aria-label={`Ai ăn món ${i + 1}`}>
                 {people.map((p) => {
@@ -201,7 +202,7 @@ export default function BillSplit({ items, totalVnd }: Props) {
                       aria-pressed={on}
                       data-testid={`assign-${i}-${p.id}`}
                       onClick={() => toggle(r.uid, p.id)}
-                      className={`rounded-full border px-3 py-1 text-xs ${on ? "border-pink-600 bg-pink-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+                      className={`min-h-tap rounded-full border px-4 text-sm font-medium ${on ? "border-momo bg-momo text-white" : "border-slate-300 bg-white text-slate-700"}`}
                     >
                       {p.display_name}
                     </button>
@@ -215,7 +216,7 @@ export default function BillSplit({ items, totalVnd }: Props) {
           type="button"
           disabled={rows.length >= MAX_ITEMS}
           onClick={addRow}
-          className="w-full rounded-lg border border-dashed border-slate-300 py-2 text-sm text-slate-700 disabled:opacity-50"
+          className="min-h-tap w-full rounded-btn border border-dashed border-slate-400 py-2 text-sm font-medium text-slate-700 disabled:opacity-50"
         >
           + Thêm món
         </button>
@@ -232,18 +233,23 @@ export default function BillSplit({ items, totalVnd }: Props) {
             }}
           />
         </label>
-        <p className="text-xs text-slate-500">Tổng các món: {formatVnd(itemsSum)}</p>
+        <p className="text-xs text-slate-600">Tổng các món: {formatVnd(itemsSum)}</p>
       </div>
 
       <div className="space-y-2">
         <p className="text-sm font-medium text-slate-700">Người cùng chia ({people.length}/{MAX_PEOPLE})</p>
         <ul className="flex flex-wrap gap-2">
           {people.map((p) => (
-            <li key={p.id} className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm">
+            <li key={p.id} className="flex min-h-tap items-center gap-1 rounded-full bg-slate-100 pl-4 pr-1 text-sm">
               {p.display_name}
               {p.id !== PAYEE_ID && (
-                <button type="button" aria-label={`Bỏ ${p.display_name}`} className="text-slate-500" onClick={() => removePerson(p.id)}>
-                  ✕
+                <button
+                  type="button"
+                  aria-label={`Bỏ ${p.display_name}`}
+                  className="inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-slate-600"
+                  onClick={() => removePerson(p.id)}
+                >
+                  <span aria-hidden="true">✕</span>
                 </button>
               )}
             </li>
@@ -267,7 +273,7 @@ export default function BillSplit({ items, totalVnd }: Props) {
             type="button"
             disabled={newName.trim() === "" || people.length >= MAX_PEOPLE}
             onClick={addPerson}
-            className="shrink-0 rounded-lg border border-pink-300 px-3 text-sm font-medium text-pink-700 disabled:opacity-50"
+            className="min-h-tap shrink-0 rounded-btn border border-momo px-4 text-sm font-semibold text-momo disabled:border-slate-300 disabled:text-slate-500"
           >
             Thêm
           </button>
@@ -290,7 +296,7 @@ export default function BillSplit({ items, totalVnd }: Props) {
               setMode(value);
               invalidate();
             }}
-            className={`rounded-lg border px-3 py-2 text-sm font-medium ${mode === value ? "border-pink-600 bg-pink-50 text-pink-700" : "border-slate-300 text-slate-700"}`}
+            className={`min-h-tap rounded-btn border px-3 py-2 text-sm font-semibold ${mode === value ? "border-momo bg-momo-tint text-momo" : "border-slate-300 text-slate-700"}`}
           >
             {label}
           </button>
@@ -303,15 +309,18 @@ export default function BillSplit({ items, totalVnd }: Props) {
         data-testid="split-compute"
         disabled={!canCompute}
         onClick={() => void compute()}
-        className="w-full rounded-xl bg-pink-600 px-4 py-3 text-base font-semibold text-white disabled:bg-slate-300"
+        className="min-h-tap w-full rounded-btn bg-momo px-4 py-3 text-base font-semibold text-white hover:bg-momo-hover disabled:bg-slate-200 disabled:text-slate-500"
       >
         {busy ? "Đang tính…" : "Tính phần mỗi người"}
       </button>
 
       {error && (
-        <p role="alert" data-testid="split-error" className="rounded-lg bg-red-50 p-2 text-sm text-red-800">
-          {error}
-        </p>
+        <div role="alert" data-testid="split-error" className="space-y-2 rounded-btn border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          <p>{error}</p>
+          <Button variant="danger" size="sm" disabled={!canCompute} onClick={() => void compute()}>
+            Thử lại
+          </Button>
+        </div>
       )}
 
       {result?.status === "TOTAL_MISMATCH" && (

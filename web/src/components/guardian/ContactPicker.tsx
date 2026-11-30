@@ -20,10 +20,10 @@ export default function ContactPicker({ candidates, message, onPick }: Props) {
               type="button"
               data-testid={`contact-${c.id}`}
               onClick={() => onPick(c)}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-3 text-left active:bg-pink-50"
+              className="flex min-h-tap w-full items-center justify-between rounded-btn border border-slate-200 bg-white px-3 py-3 text-left hover:bg-momo-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2"
             >
               <span className="text-sm font-semibold text-slate-900">{c.display_name}</span>
-              <span className="text-xs text-slate-500">…{c.account_number.slice(-4)}</span>
+              <span className="text-xs text-slate-600">…{c.account_number.slice(-4)}</span>
             </button>
           </li>
         ))}

@@ -1,4 +1,6 @@
 import { formatVnd } from "../../lib/amount";
+import Card from "../ui/Card";
+import { EmptyState } from "../ui/StateMessage";
 import type { WalletSummary } from "../../types/api";
 
 export function formatDate(iso: string): string {
@@ -12,21 +14,18 @@ export default function RecentTransactions({
   transactions: WalletSummary["recent_transactions"];
 }) {
   return (
-    <section aria-labelledby="recent-title" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="recent-title" className="mb-2 text-base font-semibold">
-        Giao dịch gần đây
-      </h2>
+    <Card headingId="recent-title" title="Giao dịch gần đây">
       {transactions.length === 0 ? (
-        <p className="text-sm text-gray-500">Chưa có giao dịch.</p>
+        <EmptyState>Chưa có giao dịch.</EmptyState>
       ) : (
-        <ul className="divide-y">
+        <ul className="divide-y divide-slate-100">
           {transactions.slice(0, 10).map((t) => (
-            <li key={t.id} className="flex items-center justify-between py-2 text-sm">
-              <div>
-                <div className="font-medium">{t.counterparty}</div>
-                <div className="text-xs text-gray-500">{formatDate(t.at)}</div>
+            <li key={t.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <div className="min-w-0">
+                <div className="truncate font-medium">{t.counterparty}</div>
+                <div className="text-xs text-slate-600">{formatDate(t.at)}</div>
               </div>
-              <div className={t.direction === "IN" ? "text-green-600" : "text-gray-900"}>
+              <div className={`shrink-0 font-semibold ${t.direction === "IN" ? "text-emerald-700" : "text-slate-900"}`}>
                 {t.direction === "IN" ? "+" : "-"}
                 {formatVnd(t.amount_vnd)}
               </div>
@@ -34,6 +33,6 @@ export default function RecentTransactions({
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }

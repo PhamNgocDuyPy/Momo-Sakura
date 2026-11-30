@@ -1,7 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import QRCode from "qrcode";
 import { ApiError, api } from "../../services/api";
 import type { DecisionTier } from "../../types/api";
+import Button, { buttonClass } from "../ui/Button";
 
 interface Props {
   verdictId: string;
@@ -20,6 +21,8 @@ const ERROR_VI: Record<string, string> = {
   COOLDOWN_NOT_FINISHED:
     "Bạn cần hoàn tất thời gian chờ và các câu hỏi kiểm tra trước khi chuyển sang app ngân hàng.",
 };
+
+const HARD_LINE_VI = "Guardian đang tạm giữ nên không xuất mã QR.";
 
 export function handoffErrorText(e: unknown): string {
   if (e instanceof ApiError) {
@@ -44,10 +47,8 @@ export default function BankHandoff({
   const [error, setError] = useState<string | null>(null);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [deeplink, setDeeplink] = useState<string | null>(null);
-  const blocked = tier === "HARD_HOLD" || !handoffAllowed;
 
   const generate = async (): Promise<void> => {
-    if (blocked) return;
     setBusy(true);
     setError(null);
     try {
@@ -70,35 +71,43 @@ export default function BankHandoff({
     }
   };
 
+  // HARD_HOLD hides the action instead of showing a disabled button.
+  if (tier === "HARD_HOLD") {
+    return (
+      <p data-testid="bank-handoff-blocked" className="text-sm text-slate-700">
+        {HARD_LINE_VI}
+      </p>
+    );
+  }
+  if (!handoffAllowed) return null;
+
   return (
-    <div data-testid="bank-handoff" className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
-      <button
-        type="button"
+    <div data-testid="bank-handoff" className="space-y-2 rounded-card border border-slate-200 bg-white p-3">
+      <Button
+        variant="secondary"
+        block
         data-testid="bank-handoff-button"
-        disabled={blocked || busy}
+        disabled={busy}
         onClick={() => void generate()}
-        className="w-full rounded-xl border border-pink-600 px-4 py-3 text-sm font-semibold text-pink-700 disabled:border-slate-300 disabled:text-slate-400"
       >
         {busy ? "Đang tạo mã QR…" : "Chuyển sang app ngân hàng"}
-      </button>
-      {blocked && (
-        <p data-testid="bank-handoff-blocked" className="text-xs text-slate-600">
-          {tier === "HARD_HOLD" ? ERROR_VI.HANDOFF_BLOCKED_HARD_HOLD : "Giao dịch này chưa được phép chuyển sang app ngân hàng."}
-        </p>
-      )}
+      </Button>
       {error && (
-        <p role="alert" data-testid="bank-handoff-error" className="rounded-lg bg-red-50 p-2 text-sm text-red-800">
-          {error}
-        </p>
+        <div role="alert" data-testid="bank-handoff-error" className="space-y-2 rounded-btn bg-red-50 p-3 text-sm text-red-800">
+          <p>{error}</p>
+          <Button variant="danger" size="sm" disabled={busy} onClick={() => void generate()}>
+            Thử lại
+          </Button>
+        </div>
       )}
       {qrUrl && (
         <div className="space-y-2 text-center" data-testid="bank-handoff-result">
-          <img src={qrUrl} alt="Mã VietQR để mở trong app ngân hàng" className="mx-auto h-56 w-56 rounded-lg border border-slate-200" />
+          <img src={qrUrl} alt="Mã VietQR để mở trong app ngân hàng" className="mx-auto h-56 w-56 max-w-full rounded-btn border border-slate-200" />
           <a
             href={qrUrl}
             download="momo-guardian-vietqr.png"
             data-testid="bank-handoff-download"
-            className="block rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800"
+            className="flex min-h-tap items-center justify-center rounded-btn bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800"
           >
             Tải mã QR
           </a>
@@ -106,7 +115,7 @@ export default function BankHandoff({
             <a
               href={deeplink}
               data-testid="bank-handoff-deeplink"
-              className="block rounded-lg bg-pink-600 px-3 py-2 text-sm font-semibold text-white"
+              className={buttonClass("primary", "w-full", "sm")}
             >
               Mở app ngân hàng
             </a>

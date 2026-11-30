@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { parseAmount } from "../../lib/amount";
 import type { CheckResponse, Prefill } from "../../types/api";
+import Button from "../ui/Button";
 
 /** Router state handed to TransferPage. */
 export interface TransferNavState {
@@ -30,7 +31,7 @@ export function canShowTransferNow(response: CheckResponse): boolean {
   return show_transfer_now || (missing_fields.length > 0 && response.prefill !== null);
 }
 
-const INPUT = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
+const INPUT = "mt-1 min-h-tap w-full rounded-btn border border-slate-300 px-3 py-2 text-base";
 
 /** F1 "Chuyển ngay": opens TransferPage with the prefill; asks for any missing field first. */
 export default function TransferNowButton({ response, confirmationToken, onTransfer }: Props) {
@@ -72,13 +73,13 @@ export default function TransferNowButton({ response, confirmationToken, onTrans
     return (
       <form
         data-testid="transfer-now-form"
-        className="space-y-2 rounded-xl border border-pink-200 bg-white p-3"
+        className="space-y-2 rounded-card border border-slate-200 bg-white p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (complete) submitForm();
         }}
       >
-        <p className="text-sm font-medium text-slate-800">Bổ sung thông tin còn thiếu để chuyển:</p>
+        <p className="text-sm font-semibold text-slate-800">Bổ sung thông tin còn thiếu để chuyển:</p>
         {missing.map((f) => (
           <label key={f} className="block text-sm">
             {FIELD_LABEL[f]}
@@ -90,25 +91,20 @@ export default function TransferNowButton({ response, confirmationToken, onTrans
             />
           </label>
         ))}
-        <button
-          type="submit"
-          disabled={!complete}
-          className="w-full rounded-lg bg-pink-600 px-4 py-3 text-sm font-semibold text-white disabled:bg-slate-300"
-        >
+        <Button type="submit" block disabled={!complete}>
           Tiếp tục
-        </button>
+        </Button>
       </form>
     );
   }
 
   return (
-    <button
-      type="button"
+    <Button
       data-testid="transfer-now"
+      block
       onClick={() => (missing.length > 0 ? setAsking(true) : go(base))}
-      className="w-full rounded-xl bg-pink-600 px-4 py-3 text-base font-semibold text-white shadow-sm active:bg-pink-700"
     >
       Chuyển ngay
-    </button>
+    </Button>
   );
 }

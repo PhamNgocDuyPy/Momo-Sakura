@@ -1,4 +1,6 @@
 import { formatVnd } from "../../lib/amount";
+import Card from "../ui/Card";
+import { EmptyState } from "../ui/StateMessage";
 import type { WalletAlert, WalletSummary } from "../../types/api";
 
 export interface AlertNames {
@@ -41,9 +43,9 @@ export function alertHint(a: WalletAlert): string | null {
 }
 
 const STYLE: Record<WalletAlert["type"], { box: string; label: string }> = {
-  BILL_SPIKE: { box: "bg-red-50 text-red-900", label: "Hóa đơn tăng" },
-  RENEWAL_SOON: { box: "bg-yellow-50 text-yellow-900", label: "Sắp gia hạn" },
-  UNUSED_SUBSCRIPTION: { box: "bg-sky-50 text-sky-900", label: "Gói ít dùng" },
+  BILL_SPIKE: { box: "border-red-300 bg-red-50 text-red-800", label: "Hóa đơn tăng" },
+  RENEWAL_SOON: { box: "border-amber-300 bg-amber-50 text-amber-900", label: "Sắp gia hạn" },
+  UNUSED_SUBSCRIPTION: { box: "border-slate-300 bg-slate-50 text-slate-800", label: "Gói ít dùng" },
 };
 
 function alertKey(a: WalletAlert): string {
@@ -52,22 +54,19 @@ function alertKey(a: WalletAlert): string {
 
 export default function AlertsList({ alerts, ...names }: { alerts: WalletAlert[] } & AlertNames) {
   return (
-    <section aria-labelledby="alerts-title" className="rounded-xl bg-white p-4 shadow-sm">
-      <h2 id="alerts-title" className="mb-2 text-base font-semibold">
-        Cảnh báo
-      </h2>
+    <Card headingId="alerts-title" title="Cảnh báo">
       {alerts.length === 0 ? (
-        <p className="text-sm text-gray-500">Không có cảnh báo nào.</p>
+        <EmptyState>Không có cảnh báo nào.</EmptyState>
       ) : (
         <ul className="space-y-2 text-sm">
           {alerts.map((a) => {
             const hint = alertHint(a);
             return (
-              <li key={alertKey(a)} data-alert-type={a.type} className={`rounded-lg p-3 ${STYLE[a.type].box}`}>
-                <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{STYLE[a.type].label}</p>
+              <li key={alertKey(a)} data-alert-type={a.type} className={`rounded-btn border p-3 ${STYLE[a.type].box}`}>
+                <p className="text-xs font-semibold uppercase tracking-wide">{STYLE[a.type].label}</p>
                 <p>{alertText(a, names)}</p>
                 {hint && (
-                  <p data-testid="alert-hint" className="mt-1 text-xs font-medium">
+                  <p data-testid="alert-hint" className="mt-1 text-sm font-medium">
                     {hint}
                   </p>
                 )}
@@ -76,6 +75,6 @@ export default function AlertsList({ alerts, ...names }: { alerts: WalletAlert[]
           })}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }

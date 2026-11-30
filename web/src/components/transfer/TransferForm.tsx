@@ -1,4 +1,5 @@
 import { parseAmount } from "../../lib/amount";
+import Button from "../ui/Button";
 
 export interface TransferFormValues {
   bankBin: string;
@@ -26,60 +27,57 @@ interface Props {
   onSubmit: () => void;
 }
 
-const INPUT = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm";
+export const FIELD_INPUT = "mt-1 min-h-tap w-full rounded-btn border border-slate-300 bg-white px-3 py-2 text-base";
+const LABEL = "block text-sm font-medium text-slate-800";
 
 export default function TransferForm({ values, onChange, onSubmit }: Props) {
   const set = (patch: Partial<TransferFormValues>): void => onChange({ ...values, ...patch });
   return (
     <form
-      className="space-y-3"
+      className="space-y-4 rounded-card bg-white p-4 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
     >
-      <label className="block text-sm">
+      <label className={LABEL}>
         Mã ngân hàng (BIN)
         <input
-          className={INPUT}
+          className={FIELD_INPUT}
           inputMode="numeric"
           value={values.bankBin}
           onChange={(e) => set({ bankBin: e.target.value.trim() })}
         />
       </label>
-      <label className="block text-sm">
+      <label className={LABEL}>
         Số tài khoản
         <input
-          className={INPUT}
+          className={FIELD_INPUT}
           inputMode="numeric"
           value={values.accountNumber}
           onChange={(e) => set({ accountNumber: e.target.value.trim() })}
         />
       </label>
-      <label className="block text-sm">
+      <label className={LABEL}>
         Số tiền
         <input
-          className={INPUT}
+          className={FIELD_INPUT}
           value={values.amountText}
           onChange={(e) => set({ amountText: e.target.value })}
         />
       </label>
-      <label className="block text-sm">
+      <label className={LABEL}>
         Lời nhắn
         <input
-          className={INPUT}
+          className={FIELD_INPUT}
           maxLength={100}
           value={values.memo}
           onChange={(e) => set({ memo: e.target.value })}
         />
       </label>
-      <button
-        type="submit"
-        disabled={!isFormValid(values)}
-        className="w-full rounded-lg bg-pink-600 px-4 py-2 text-white disabled:bg-gray-300"
-      >
+      <Button type="submit" block disabled={!isFormValid(values)}>
         Tiếp tục
-      </button>
+      </Button>
     </form>
   );
 }

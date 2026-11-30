@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ShieldIcon } from "./GuardianBubble";
 import type { PopupStatus } from "../../state/guardianStore";
 
@@ -23,11 +23,13 @@ const SWEEP_SECONDS = 2.4;
 
 export default function ScanAnimation({ status }: { status: PopupStatus }) {
   const label = LABELS[status] ?? "Đang xử lý…";
+  const reduceMotion = useReducedMotion();
   return (
     <div
       role="status"
       aria-live="polite"
       data-testid="scan-animation"
+      data-reduced-motion={reduceMotion ? "true" : "false"}
       className="flex flex-col items-center gap-3 py-4"
     >
       <div className="relative" style={{ width: SIZE, height: SIZE }}>
@@ -42,8 +44,8 @@ export default function ScanAnimation({ status }: { status: PopupStatus }) {
           }}
         />
 
-        {/* Expanding pulse rings */}
-        {[0, 1].map((i) => (
+        {/* Expanding pulse rings (hidden when the user prefers reduced motion) */}
+        {!reduceMotion && [0, 1].map((i) => (
           <motion.div
             key={i}
             className="absolute inset-0 rounded-full border-2 border-pink-400"
@@ -63,12 +65,12 @@ export default function ScanAnimation({ status }: { status: PopupStatus }) {
             WebkitMask: "radial-gradient(circle, transparent 0 14px, #000 15px)",
             mask: "radial-gradient(circle, transparent 0 14px, #000 15px)",
           }}
-          animate={{ rotate: 360 }}
+          animate={reduceMotion ? undefined : { rotate: 360 }}
           transition={{ duration: SWEEP_SECONDS, repeat: Infinity, ease: "linear" }}
         />
 
         {/* Blips */}
-        {BLIPS.map((b, i) => (
+        {!reduceMotion && BLIPS.map((b, i) => (
           <motion.span
             key={i}
             className="absolute h-2 w-2 rounded-full bg-pink-300 shadow-[0_0_8px_2px_rgba(244,114,182,0.9)]"
@@ -82,14 +84,18 @@ export default function ScanAnimation({ status }: { status: PopupStatus }) {
         {/* Shield core */}
         <motion.div
           className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-slate-900/90 text-pink-300 ring-2 ring-pink-400"
-          animate={{
-            scale: [1, 1.08, 1],
-            boxShadow: [
-              "0 0 8px 0 rgba(244,114,182,0.5)",
-              "0 0 26px 6px rgba(244,114,182,0.85)",
-              "0 0 8px 0 rgba(244,114,182,0.5)",
-            ],
-          }}
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  scale: [1, 1.08, 1],
+                  boxShadow: [
+                    "0 0 8px 0 rgba(244,114,182,0.5)",
+                    "0 0 26px 6px rgba(244,114,182,0.85)",
+                    "0 0 8px 0 rgba(244,114,182,0.5)",
+                  ],
+                }
+          }
           transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
         >
           <ShieldIcon className="h-9 w-9" />
@@ -98,8 +104,8 @@ export default function ScanAnimation({ status }: { status: PopupStatus }) {
 
       <motion.p
         key={status}
-        className="text-sm font-medium text-slate-700"
-        initial={{ opacity: 0, y: 4 }}
+        className="text-base font-medium text-slate-800"
+        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
       >
         {label}

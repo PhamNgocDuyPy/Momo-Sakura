@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ApiError, api } from "../../services/api";
 import type { CheckResponse, FastUnblockPurpose } from "../../types/api";
+import Button from "../ui/Button";
+import { useDialogFocus } from "../ui/useDialogFocus";
 
 const PURPOSES: { value: FastUnblockPurpose; label: string }[] = [
   { value: "PAY_FAMILY", label: "Gửi tiền cho người nhà" },
@@ -18,11 +20,16 @@ interface Props {
   onCancel: () => void;
 }
 
+const FIELD = "mt-1 min-h-tap w-full rounded-btn border border-slate-300 bg-white px-3 py-2 text-base";
+
 export default function FastUnblockDialog({ verdictId, onUnblocked, onCancel }: Props) {
   const [code, setCode] = useState("");
   const [purpose, setPurpose] = useState<FastUnblockPurpose>("PAY_FAMILY");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  // Focus moves into the dialog, Tab stays inside, Esc cancels, focus returns to "Mở chặn nhanh".
+  useDialogFocus(true, ref, onCancel);
 
   const submit = async (): Promise<void> => {
     setBusy(true);
@@ -44,26 +51,23 @@ export default function FastUnblockDialog({ verdictId, onUnblocked, onCancel }: 
       setBusy(false);
     }
   };
-
   return (
-    <div role="dialog" aria-label="Mở chặn nhanh" className="space-y-3 rounded-xl border border-gray-300 bg-white p-4">
-      <h3 className="text-base font-semibold">Mở chặn nhanh</h3>
-      <label className="block text-sm">
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở chặn nhanh"
+      tabIndex={-1}
+      className="space-y-3 rounded-card border border-slate-300 bg-white p-4 shadow-card focus:outline-none"
+    >
+      <h3 className="text-lg font-semibold">Mở chặn nhanh</h3>
+      <label className="block text-sm font-medium text-slate-800">
         Mã OTP (mô phỏng)
-        <input
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-          inputMode="numeric"
-          value={code}
-          onChange={(e) => setCode(e.target.value.trim())}
-        />
+        <input className={FIELD} inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.trim())} />
       </label>
-      <label className="block text-sm">
+      <label className="block text-sm font-medium text-slate-800">
         Mục đích chuyển tiền
-        <select
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-          value={purpose}
-          onChange={(e) => setPurpose(e.target.value as FastUnblockPurpose)}
-        >
+        <select className={FIELD} value={purpose} onChange={(e) => setPurpose(e.target.value as FastUnblockPurpose)}>
           {PURPOSES.map((p) => (
             <option key={p.value} value={p.value}>
               {p.label}
@@ -72,22 +76,17 @@ export default function FastUnblockDialog({ verdictId, onUnblocked, onCancel }: 
         </select>
       </label>
       {error !== null && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="rounded-btn bg-red-50 p-3 text-sm text-red-800">
           {error}
         </p>
       )}
       <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={busy || code === ""}
-          onClick={() => void submit()}
-          className="flex-1 rounded-lg bg-pink-600 px-4 py-2 text-white disabled:bg-gray-300"
-        >
-          Xác thực
-        </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2">
+        <Button className="flex-1" disabled={busy || code === ""} onClick={() => void submit()}>
+          {busy ? "Đang xác thực…" : "Xác thực"}
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Hủy
-        </button>
+        </Button>
       </div>
     </div>
   );
