@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "momo-guardian-extension",
   "private": true,
   "version": "0.1.0",
@@ -7,22 +7,29 @@
     "icons": "node scripts/make-icons.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
+    "screenshots": "node scripts/screenshots.mjs",
     "test": "vitest --run"
   },
   "dependencies": {
+    "@tesseract.js-data/vie": "^1.0.0",
     "framer-motion": "^14.14.0",
+    "jsqr": "^1.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/chrome": "^0.1.0",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.7.0",
     "jsdom": "^29.1.1",
+    "playwright-core": "^1.65.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",
