@@ -360,7 +360,7 @@ Tính tất định ở backend để Guardian_Web và Eval_Harness dùng chung 
 | `show_transfer_now` | tier ≠ HARD_HOLD và `prefill` đủ BIN, số tài khoản, số tiền |
 | `missing_fields` | các trường còn thiếu trong `{bank_bin, account_number, amount_vnd}` |
 | `handoff_allowed` | tier ≠ HARD_HOLD |
-| `trusted_contacts`, `hotline` | khi `calm_shield` bật |
+| `trusted_contacts`, `hotline` | khi `calm_shield` bật hoặc tier là `HARD_HOLD` (task 32.2) |
 
 ### Tools tất định
 
