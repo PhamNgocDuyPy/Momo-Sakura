@@ -134,6 +134,15 @@ npm run dev
 
 Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Kiểm tra backend: `GET http://localhost:8000/api/health`.
 
+OCR chạy offline: `npm install`/`npm run build` tự chép worker và core của tesseract vào `web/public/tesseract` (`scripts/copy-ocr-assets.mjs`); dữ liệu tiếng Việt `web/public/tessdata/vie.traineddata.gz` có sẵn trong repo.
+
+Ảnh chụp màn hình UI để rà soát: `cd web; node scripts/screenshots.mjs` và `cd extension; node scripts/screenshots.mjs` (cần Chrome cài sẵn; ảnh ghi vào `web/screenshots`, `extension/screenshots`, không commit).
+
+**Kiro không hỏi trước khi chạy lệnh (tùy chọn):** chép file quyền mẫu vào cấu hình người dùng:
+```powershell
+Copy-Item .kiro\permissions.example.yaml $HOME\.kiro\settings\permissions.yaml
+```
+
 Không commit `.env`. Khi thêm biến cấu hình, cập nhật `.env.example`.
 
 ## Kịch bản trình diễn
@@ -155,6 +164,8 @@ Thư mục `extension/` (Manifest V3) đưa bong bóng Guardian lên Zalo Web, M
 - **Chạm bong bóng khi không bôi đen:** đọc khung hội thoại đang mở (tối đa 15 tin gần nhất, bỏ thanh bên, menu, ô nhập) và cho xem lại "Guardian đã đọc N tin nhắn".
 - **Bôi đen rồi chạm / chuột phải / Alt+G:** kiểm tra đúng đoạn đã chọn.
 - **Tự động bảo vệ** (mặc định tắt, bật theo từng tên miền): chấm điểm tin nhắn mới ngay trong trình duyệt, gắn nhãn "Guardian: nên kiểm tra"; chỉ khi chạm nhãn nội dung mới được gửi đi.
+- **Quét màn hình (Alt+Shift+G hoặc menu chuột phải "Quét ảnh màn hình bằng MoMo Guardian", hoặc bấm biểu tượng tiện ích):** chụp tab đang xem, OCR tiếng Việt và đọc mã QR ngay trong tiện ích (offscreen document, tesseract.js + jsQR), chỉ gửi văn bản đã trích ra. Quyền `<all_urls>` là tùy chọn, chỉ xin khi người dùng bật.
+- **Kết quả:** SOFT/HARD có nút chính "Tôi sẽ xác minh trước" trên thanh thao tác cố định; mã lý do (RC_…) nằm trong "Chi tiết kỹ thuật".
 - Gọi backend từ service worker; session id và địa chỉ backend lưu trong `chrome.storage.local`.
 
 Cài: `cd extension; npm install; npm run build`, rồi `chrome://extensions` → bật Developer mode → **Load unpacked** → chọn `extension/dist`. Chạy backend và web, mở http://localhost:5173/demo-chat.html. Chi tiết: [extension/README.md](extension/README.md).
@@ -202,9 +213,9 @@ cd extension; npx vitest --run; npx tsc --noEmit
 
 | Bộ test | Kết quả gần nhất |
 |---|---|
-| Backend (unit, property Hypothesis, scenario, docs) | 634 pass |
-| Web (vitest) | 113 pass, `tsc` sạch |
-| Tiện ích Chrome (vitest) | 118 pass, `tsc` sạch, build OK |
+| Backend (unit, property Hypothesis, scenario, docs) | 637 pass |
+| Web (vitest) | 135 pass, `tsc` sạch, build OK |
+| Tiện ích Chrome (vitest) | 166 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
 
 > **Ranh giới bằng chứng:** pass^3 = 100% với MockLLM chỉ chứng minh Control Plane chạy đúng. Độ ổn định của LLM thật phải đo lại với provider thật. Mọi số latency/chi phí trong spec PDF là mô phỏng trước triển khai.
