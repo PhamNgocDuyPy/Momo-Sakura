@@ -47,9 +47,9 @@ describe("shared primitives", () => {
   });
 
   it("TierBadge keeps the tier colour meaning and never claims 100% safe", () => {
-    expect(TIER_STYLE.ALLOW.box).toContain("emerald");
-    expect(TIER_STYLE.SOFT_FRICTION.box).toContain("amber");
-    expect(TIER_STYLE.HARD_HOLD.box).toContain("red");
+    expect(TIER_STYLE.ALLOW.box).toContain("safe-");
+    expect(TIER_STYLE.SOFT_FRICTION.box).toContain("caution-");
+    expect(TIER_STYLE.HARD_HOLD.box).toContain("danger-");
     for (const t of Object.values(TIER_STYLE)) expect(t.label).not.toMatch(/100%|an toàn tuyệt đối/i);
     render(<TierBadge tier="HARD_HOLD" />);
     expect(screen.getByTestId("tier-badge")).toHaveAttribute("data-tier", "HARD_HOLD");
