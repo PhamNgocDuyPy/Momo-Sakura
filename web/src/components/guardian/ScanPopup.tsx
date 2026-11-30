@@ -481,7 +481,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
       {open && (
         <motion.div
           key="guardian-popup-root"
-          className="fixed inset-0 z-50 flex items-end justify-center"
+          className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -494,14 +494,14 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
             aria-label="Guardian"
             tabIndex={-1}
             data-testid="scan-popup"
-            className="relative max-h-[90vh] w-full max-w-[430px] overflow-y-auto rounded-t-sheet bg-white px-4 pb-6 pt-2 shadow-2xl focus:outline-none"
+            className="relative max-h-[90vh] w-full max-w-[430px] overflow-y-auto rounded-t-sheet bg-white px-4 pb-6 pt-2 shadow-2xl focus:outline-none md:max-h-[85vh] md:max-w-[480px] md:rounded-sheet md:px-6 md:pt-4"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
           >
-            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-300" />
-            <div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center justify-between bg-white px-4 py-1">
+            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-300 md:hidden" />
+            <div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center justify-between bg-white px-4 py-1 md:-mx-6 md:px-6">
               <h2 className="text-lg font-bold text-ink">Guardian kiểm tra giúp bạn</h2>
               <IconButton aria-label="Đóng" onClick={close}>
                 <CloseIcon className="h-5 w-5" />

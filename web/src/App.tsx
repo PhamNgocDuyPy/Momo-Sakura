@@ -58,8 +58,8 @@ function GuardianHost() {
 export default function App() {
   return (
     <GuardianProvider>
-      {/* Phone-width frame: full width on phones, centred column on desktop (Req 40.3). */}
-      <div className="mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-canvas sm:shadow-xl">
+      {/* Full width on phones; a wider centred frame on tablet and desktop, where pages use 2 columns (Req 40.3). */}
+      <div className="mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-canvas sm:shadow-xl md:max-w-3xl lg:max-w-5xl">
         <RouterProvider router={router} />
       </div>
       <GuardianHost />

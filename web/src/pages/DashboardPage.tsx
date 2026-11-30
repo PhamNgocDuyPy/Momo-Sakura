@@ -11,6 +11,7 @@ import Skeleton from "../components/ui/Skeleton";
 import { ErrorState } from "../components/ui/StateMessage";
 import { FlaskIcon, ScanIcon, SendIcon, SplitIcon } from "../components/ui/icons";
 import { formatVnd } from "../lib/amount";
+import { readDemoMode } from "../lib/demoMode";
 import { api, ApiError } from "../services/api";
 import { emptyShieldStats, useGuardianOptional } from "../state/guardianStore";
 import type { WalletSummary } from "../types/api";
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<WalletSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [demo] = useState(() => readDemoMode());
   const dispatch = guardian?.dispatch;
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function DashboardPage() {
 
   return (
     <main className="space-y-4 pb-28">
-      <header className="rounded-b-[28px] bg-momo px-4 pb-14 pt-5 text-white">
+      <header className="rounded-b-[28px] bg-momo px-4 pb-14 pt-5 text-white md:px-6 md:pt-8">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-sm text-white/90">Xin chào, bạn đang được Guardian bảo vệ</p>
@@ -86,8 +88,8 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <div className="space-y-3 px-4">
-        <nav aria-label="Thao tác nhanh" className="-mt-10 grid grid-cols-4 gap-2">
+      <div className="space-y-3 px-4 md:px-6">
+        <nav aria-label="Thao tác nhanh" className={`-mt-10 grid gap-2 md:max-w-xl ${demo ? "grid-cols-4" : "grid-cols-3"}`}>
           <ActionLink to="/transfer" icon={<SendIcon className="h-5 w-5" />}>
             Chuyển tiền
           </ActionLink>
@@ -97,24 +99,29 @@ export default function DashboardPage() {
           <ActionButton testId="quick-split" onClick={() => openPopup("SPLIT_BILL")} icon={<SplitIcon className="h-5 w-5" />}>
             Chia hóa đơn
           </ActionButton>
+          {demo && (
           <ActionLink to="/demo" icon={<FlaskIcon className="h-5 w-5" />}>
             Kịch bản demo
           </ActionLink>
+          )}
         </nav>
 
         {error && <ErrorState message={error} onRetry={retry} />}
         {!summary && !error && <DashboardSkeleton />}
 
-        <ShieldCard stats={stats} onCheck={() => openPopup()} />
-        {summary && (
-          <>
-            <SpendingChart data={summary.spending_by_category} />
-            <BudgetList budgets={summary.budgets} />
-            <AlertsList alerts={summary.alerts} bills={summary.bills} subscriptions={summary.subscriptions} />
-            <RecentTransactions transactions={summary.recent_transactions} />
-            <BillsAndSubscriptions bills={summary.bills} subscriptions={summary.subscriptions} />
-          </>
-        )}
+        {/* Tablet and desktop: two balanced columns, reading order stays top to bottom (Req 40.3). */}
+        <div className="md:columns-2 md:gap-4 [&>*]:mb-3 [&>*]:break-inside-avoid md:[&>*]:mb-4">
+          <ShieldCard stats={stats} onCheck={() => openPopup()} />
+          {summary && (
+            <>
+              <SpendingChart data={summary.spending_by_category} />
+              <BudgetList budgets={summary.budgets} />
+              <AlertsList alerts={summary.alerts} bills={summary.bills} subscriptions={summary.subscriptions} />
+              <RecentTransactions transactions={summary.recent_transactions} />
+              <BillsAndSubscriptions bills={summary.bills} subscriptions={summary.subscriptions} />
+            </>
+          )}
+        </div>
       </div>
     </main>
   );

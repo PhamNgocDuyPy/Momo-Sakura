@@ -98,8 +98,9 @@ async function assertPortFree(port) {
 async function shot(page, name, options = {}) {
   const file = join(outDir, `${name}.png`);
   // A fixed bubble would be drawn at the top of a stitched full-page capture; hide it there only.
-  if (options.fullPage) await page.addStyleTag({ content: "[data-testid=guardian-bubble]{visibility:hidden}" });
+  const hide = options.fullPage ? await page.addStyleTag({ content: "[data-testid=guardian-bubble]{visibility:hidden}" }) : null;
   await page.screenshot({ path: file, ...options });
+  await hide?.evaluate((el) => el.remove());
   saved.push(file);
   log(`saved ${name}.png`);
 }
@@ -204,11 +205,20 @@ async function main() {
       await shot(page, `01-dashboard-${width}`, { fullPage: true });
       await ctx.close();
     }
-    {
-      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "vi-VN" });
+    // Tablet and desktop: two-column dashboard, popup as a centred dialog (task 32.4).
+    for (const [name, viewport] of [
+      ["tablet", { width: 768, height: 1024 }],
+      ["desktop", { width: 1280, height: 800 }],
+    ]) {
+      const ctx = await browser.newContext({ viewport, locale: "vi-VN" });
       const page = await openFresh(ctx);
       await page.getByTestId("month-total").waitFor();
-      await shot(page, "01-dashboard-desktop");
+      await page.waitForTimeout(2000);
+      await audit(page, `dashboard@${name}`);
+      await shot(page, `01-dashboard-${name}`, { fullPage: true });
+      await openPopup(page);
+      await page.waitForTimeout(500);
+      await shot(page, `02-popup-idle-${name}`);
       await ctx.close();
     }
 

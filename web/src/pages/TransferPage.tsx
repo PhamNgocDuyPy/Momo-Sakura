@@ -186,7 +186,7 @@ export default function TransferPage() {
     />
   ) : null;
   return (
-    <main className="space-y-4 px-4 pb-28 pt-4">
+    <main className="space-y-4 px-4 pb-28 pt-4 md:mx-auto md:max-w-xl md:pt-8">
       <header className="flex items-center gap-2">
         <BackLink />
         <h1 className="text-2xl font-bold">Chuyển tiền</h1>
