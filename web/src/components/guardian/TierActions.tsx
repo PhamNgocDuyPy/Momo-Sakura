@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import type { CheckResponse } from "../../types/api";
 import BankHandoff from "../transfer/BankHandoff";
 import Button from "../ui/Button";
@@ -37,6 +37,7 @@ interface Props {
 
 /** Action hierarchy by tier for the popup result card (Req 20.5, 27.3, 40.1). */
 export default function TierActions({ response, confirmationToken, onTransfer }: Props) {
+  const calm = useCalm();
   const tier = response.verdict.decision_tier;
   const prefill = response.prefill;
   const handoff =
@@ -64,6 +65,8 @@ export default function TierActions({ response, confirmationToken, onTransfer }:
   }
 
   if (tier === "HARD_HOLD") {
+    // Calm Shield owns the primary action; only the "no QR while held" note stays in the card.
+    if (calm) return handoff;
     return (
       <>
         <PauseVerifyButton />
@@ -71,6 +74,9 @@ export default function TierActions({ response, confirmationToken, onTransfer }:
       </>
     );
   }
+
+  // Inside Calm Shield the only way on is the dimmed "Tôi đã hiểu, tiếp tục" (Req 27.4); the gate shows after that.
+  if (calm) return null;
 
   // SOFT_FRICTION: verification first; the outline transfer button opens after cooldown + answers.
   const proceed = (): void => {

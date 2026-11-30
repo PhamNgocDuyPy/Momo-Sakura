@@ -73,13 +73,13 @@ export default function TransferNowButton({ response, confirmationToken, onTrans
     return (
       <form
         data-testid="transfer-now-form"
-        className="space-y-2 rounded-card border border-slate-200 bg-white p-3"
+        className="space-y-2 rounded-card border border-line bg-white p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (complete) submitForm();
         }}
       >
-        <p className="text-sm font-semibold text-slate-800">Bổ sung thông tin còn thiếu để chuyển:</p>
+        <p className="text-sm font-semibold text-ink">Bổ sung thông tin còn thiếu để chuyển:</p>
         {missing.map((f) => (
           <label key={f} className="block text-sm">
             {FIELD_LABEL[f]}

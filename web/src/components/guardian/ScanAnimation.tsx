@@ -104,7 +104,7 @@ export default function ScanAnimation({ status }: { status: PopupStatus }) {
 
       <motion.p
         key={status}
-        className="text-base font-medium text-slate-800"
+        className="text-base font-medium text-ink"
         initial={reduceMotion ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
       >

@@ -1,4 +1,4 @@
-﻿import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> {
   /** Required: icon-only buttons need an accessible name. */
@@ -11,7 +11,7 @@ export default function IconButton({ className = "", type = "button", ...rest }:
   return (
     <button
       type={type}
-      className={`inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2 ${className}`}
+      className={`inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-ink-muted hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2 ${className}`}
       {...rest}
     />
   );

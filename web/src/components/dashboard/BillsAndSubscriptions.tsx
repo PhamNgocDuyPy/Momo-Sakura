@@ -1,5 +1,6 @@
-﻿import { formatVnd } from "../../lib/amount";
+import { formatVnd } from "../../lib/amount";
 import Card from "../ui/Card";
+import { useShowMore } from "../ui/ShowMore";
 import { EmptyState } from "../ui/StateMessage";
 import type { WalletSummary } from "../../types/api";
 import { formatDate } from "./RecentTransactions";
@@ -18,6 +19,16 @@ export function latestBillPerProvider(bills: Bill[]): Bill[] {
   return [...latest.values()];
 }
 
+interface Row {
+  key: string;
+  name: string;
+  date: string;
+  when: string;
+  amount: number;
+}
+
+export const BILLS_LIMIT = 4;
+
 export default function BillsAndSubscriptions({
   bills: allBills,
   subscriptions,
@@ -25,32 +36,43 @@ export default function BillsAndSubscriptions({
   bills: WalletSummary["bills"];
   subscriptions: WalletSummary["subscriptions"];
 }) {
-  const bills = latestBillPerProvider(allBills);
+  // Bills and subscriptions in one list, soonest first, so the next payment is always on top.
+  const rows: Row[] = [
+    ...latestBillPerProvider(allBills).map((b) => ({
+      key: `${b.provider_id}-${b.period}`,
+      name: b.provider_name,
+      date: b.due_date,
+      when: `Đến hạn ${formatDate(b.due_date)}`,
+      amount: b.amount_vnd,
+    })),
+    ...subscriptions.map((s) => ({
+      key: s.id,
+      name: s.name,
+      date: s.renewal_date,
+      when: `Gia hạn ${formatDate(s.renewal_date)}`,
+      amount: s.amount_vnd,
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const { visible, toggle } = useShowMore(rows, BILLS_LIMIT, { more: `Xem tất cả ${rows.length} khoản` });
   return (
-    <Card headingId="bills-title" title="Hóa đơn và gói định kỳ">
-      {bills.length === 0 && subscriptions.length === 0 ? (
+    <Card headingId="bills-title" title="Sắp phải trả">
+      {rows.length === 0 ? (
         <EmptyState>Không có hóa đơn hay gói định kỳ.</EmptyState>
       ) : (
-        <ul className="divide-y divide-slate-100 text-sm">
-          {bills.map((b) => (
-            <li key={`${b.provider_id}-${b.period}`} className="flex justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <div className="font-medium">{b.provider_name}</div>
-                <div className="text-xs text-slate-600">Đến hạn {formatDate(b.due_date)}</div>
-              </div>
-              <div className="shrink-0 font-semibold">{formatVnd(b.amount_vnd)}</div>
-            </li>
-          ))}
-          {subscriptions.map((s) => (
-            <li key={s.id} className="flex justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <div className="font-medium">{s.name}</div>
-                <div className="text-xs text-slate-600">Gia hạn {formatDate(s.renewal_date)}</div>
-              </div>
-              <div className="shrink-0 font-semibold">{formatVnd(s.amount_vnd)}</div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-line text-sm">
+            {visible.map((r) => (
+              <li key={r.key} className="flex justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <div className="font-medium">{r.name}</div>
+                  <div className="text-xs text-ink-muted">{r.when}</div>
+                </div>
+                <div className="shrink-0 font-semibold">{formatVnd(r.amount)}</div>
+              </li>
+            ))}
+          </ul>
+          {toggle}
+        </>
       )}
     </Card>
   );

@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import Button from "./Button";
 
 export const OFFLINE_MESSAGE_VI =
@@ -33,7 +33,7 @@ export function ErrorState({
 /** Neutral empty state. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p data-testid="empty-state" className="rounded-btn bg-slate-50 p-3 text-sm text-slate-600">
+    <p data-testid="empty-state" className="rounded-btn bg-canvas p-3 text-sm text-ink-muted">
       {children}
     </p>
   );

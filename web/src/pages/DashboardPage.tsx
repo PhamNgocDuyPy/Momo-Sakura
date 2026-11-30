@@ -105,7 +105,7 @@ export default function DashboardPage() {
         {error && <ErrorState message={error} onRetry={retry} />}
         {!summary && !error && <DashboardSkeleton />}
 
-        <ShieldCard stats={stats} />
+        <ShieldCard stats={stats} onCheck={() => openPopup()} />
         {summary && (
           <>
             <SpendingChart data={summary.spending_by_category} />

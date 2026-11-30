@@ -1,4 +1,4 @@
-﻿import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 interface Props extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** Visible heading; also names the section for screen readers. */
@@ -14,7 +14,7 @@ export default function Card({ title, headingId, className = "", children, ...re
   return (
     <section className={`rounded-card bg-white p-4 shadow-card ${className}`} {...labelled} {...rest}>
       {title && (
-        <h2 id={headingId} className="mb-3 text-base font-semibold text-slate-900">
+        <h2 id={headingId} className="mb-3 text-base font-semibold text-ink">
           {title}
         </h2>
       )}

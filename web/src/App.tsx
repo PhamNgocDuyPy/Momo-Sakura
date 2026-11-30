@@ -59,7 +59,7 @@ export default function App() {
   return (
     <GuardianProvider>
       {/* Phone-width frame: full width on phones, centred column on desktop (Req 40.3). */}
-      <div className="mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-slate-50 sm:shadow-xl">
+      <div className="mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-canvas sm:shadow-xl">
         <RouterProvider router={router} />
       </div>
       <GuardianHost />

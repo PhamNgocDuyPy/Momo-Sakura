@@ -28,7 +28,7 @@ interface Props {
 }
 
 export const FIELD_INPUT = "mt-1 min-h-tap w-full rounded-btn border border-slate-300 bg-white px-3 py-2 text-base";
-const LABEL = "block text-sm font-medium text-slate-800";
+const LABEL = "block text-sm font-medium text-ink";
 
 export default function TransferForm({ values, onChange, onSubmit }: Props) {
   const set = (patch: Partial<TransferFormValues>): void => onChange({ ...values, ...patch });

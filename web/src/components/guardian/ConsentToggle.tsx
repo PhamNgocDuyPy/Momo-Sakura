@@ -18,8 +18,8 @@ function SwitchRow({ id, label, description, checked, onChange }: SwitchRowProps
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="text-sm">
-        <span className="block font-medium text-slate-800">{label}</span>
-        <span className="block text-xs text-slate-600">{description}</span>
+        <span className="block font-medium text-ink">{label}</span>
+        <span className="block text-xs text-ink-muted">{description}</span>
       </span>
     </label>
   );

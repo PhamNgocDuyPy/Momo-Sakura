@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useGuardian } from "../../state/guardianStore";
 import { api, ApiError } from "../../services/api";
@@ -44,10 +45,14 @@ import BillSplit from "../split/BillSplit";
 import Button, { buttonClass } from "../ui/Button";
 import IconButton from "../ui/IconButton";
 import Skeleton from "../ui/Skeleton";
-import { CloseIcon } from "../ui/icons";
+import { ChevronIcon, ClipboardIcon, CloseIcon, ImageIcon, QrIcon } from "../ui/icons";
 import { useDialogFocus } from "../ui/useDialogFocus";
 
 export const MAX_CONTENT_CHARS = 4000;
+
+const DISCLOSURE =
+  "flex min-h-tap cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium text-ink " +
+  "[&::-webkit-details-marker]:hidden";
 
 const MSG = {
   tooLong: "Nội dung quá dài (tối đa 4.000 ký tự). Bạn hãy dán phần quan trọng nhất.",
@@ -113,6 +118,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
   const [confirmToken, setConfirmToken] = useState<string | null>(null);
   const [calmDismissed, setCalmDismissed] = useState(false);
   const [retry, setRetry] = useState<"submit" | "command" | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   const reduceMotion = useReducedMotion();
 
   const dialogRef = useRef<HTMLElement>(null);
@@ -123,6 +129,12 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
   const abortRef = useRef<AbortController | null>(null);
   const qrFileModeRef = useRef(false);
   const busyRef = useRef(false);
+
+  /** Clipboard unavailable: open the manual-entry section and move focus into it. */
+  const openManualEntry = useCallback((): void => {
+    flushSync(() => setManualOpen(true));
+    pasteRef.current?.focus();
+  }, []);
 
   const scanning = SCANNING_STATUSES.includes(status);
   busyRef.current = scanning;
@@ -223,7 +235,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
         void submitRef.current({ origin: "CLIPBOARD", text: res.text });
       } else if (res.status === "denied") {
         setNotice(res.messageVi);
-        pasteRef.current?.focus();
+        openManualEntry();
       }
     };
     void run("popup_open");
@@ -272,7 +284,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
       setNotice(CLIPBOARD_EMPTY_MESSAGE_VI);
     } else {
       setNotice(res.status === "denied" ? res.messageVi : CLIPBOARD_DENIED_MESSAGE_VI);
-      pasteRef.current?.focus();
+      openManualEntry();
     }
   };
 
@@ -382,7 +394,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
     }
     if (r.type === "OPEN_MODE") {
       return r.message_vi ? (
-        <p data-testid="command-message" className="rounded-btn bg-momo-tint p-3 text-sm text-slate-900">
+        <p data-testid="command-message" className="rounded-btn bg-momo-tint p-3 text-sm text-ink">
           {r.message_vi}
         </p>
       ) : null;
@@ -454,7 +466,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
         </div>
       )}
       {!stage2.red_alert && (
-        <p data-testid="stage2-neutral" className="rounded-btn bg-slate-100 p-3 text-sm text-slate-700">
+        <p data-testid="stage2-neutral" className="rounded-btn bg-canvas p-3 text-sm text-ink-muted">
           {MSG.analyzing}
         </p>
       )}
@@ -482,7 +494,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
             aria-label="Guardian"
             tabIndex={-1}
             data-testid="scan-popup"
-            className="relative max-h-[90vh] w-full max-w-[430px] overflow-y-auto rounded-t-[24px] bg-white px-4 pb-6 pt-2 shadow-2xl focus:outline-none"
+            className="relative max-h-[90vh] w-full max-w-[430px] overflow-y-auto rounded-t-sheet bg-white px-4 pb-6 pt-2 shadow-2xl focus:outline-none"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -490,7 +502,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
           >
             <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-300" />
             <div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center justify-between bg-white px-4 py-1">
-              <h2 className="text-lg font-bold text-slate-900">Guardian kiểm tra giúp bạn</h2>
+              <h2 className="text-lg font-bold text-ink">Guardian kiểm tra giúp bạn</h2>
               <IconButton aria-label="Đóng" onClick={close}>
                 <CloseIcon className="h-5 w-5" />
               </IconButton>
@@ -517,7 +529,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
             )}
 
             {MODE_HINT_VI[mode] && (
-              <p data-testid="mode-hint" className="mb-3 rounded-btn bg-momo-tint p-3 text-sm text-slate-900">
+              <p data-testid="mode-hint" className="mb-3 rounded-btn bg-momo-tint p-3 text-sm text-ink">
                 {MODE_HINT_VI[mode]}
               </p>
             )}
@@ -530,7 +542,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
               <div className="space-y-3">
                 {provisional}
                 {interrupted && (
-                  <p data-testid="stream-interrupted" className="rounded-btn bg-slate-100 p-3 text-sm text-slate-700">
+                  <p data-testid="stream-interrupted" className="rounded-btn bg-canvas p-3 text-sm text-ink-muted">
                     {MSG.interrupted}
                   </p>
                 )}
@@ -582,37 +594,55 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                   </div>
                 )}
 
-                <Button
-                  data-testid="paste-and-check"
-                  block
-                  size="lg"
-                  className="shadow-md"
-                  onClick={() => void pasteAndCheck()}
-                >
-                  Dán &amp; kiểm tra
-                </Button>
-                <p className="text-center text-sm text-slate-600">
-                  Sao chép tin nhắn rồi bấm nút trên, không cần nhấn giữ để dán.
-                </p>
+                <div className="space-y-2">
+                  {/* After a verdict the result owns the primary action, so this becomes secondary. */}
+                  <Button
+                    data-testid="paste-and-check"
+                    block
+                    size={finalResp ? "md" : "lg"}
+                    variant={finalResp ? "secondary" : "primary"}
+                    className={finalResp ? "" : "shadow-lift"}
+                    onClick={() => void pasteAndCheck()}
+                  >
+                    <ClipboardIcon className="h-6 w-6" />
+                    {finalResp ? "Kiểm tra tin khác" : "Dán & kiểm tra"}
+                  </Button>
+                  {!finalResp && <p className="text-center text-sm text-ink-muted">Sao chép tin nhắn đáng ngờ, rồi bấm nút này.</p>}
+                </div>
 
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-slate-800">Dán nội dung cần kiểm tra</span>
-                  <textarea
-                    ref={pasteRef}
-                    className="h-24 w-full rounded-btn border border-slate-300 p-3 text-base placeholder:text-slate-500"
-                    placeholder="Dán tin nhắn, đường dẫn hoặc thông tin chuyển khoản…"
-                    value={pasted}
-                    onChange={(e) => setPasted(e.target.value)}
+                {!finalResp && (
+                <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    className={secondaryBtn}
+                    onClick={() => {
+                      qrFileModeRef.current = false;
+                      fileRef.current?.click();
+                    }}
+                  >
+                    <ImageIcon className="h-5 w-5" />
+                    Ảnh chụp
+                  </button>
+                  <button type="button" className={secondaryBtn} onClick={() => void startQr()}>
+                    <QrIcon className="h-5 w-5" />
+                    Quét QR
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    data-testid="guardian-file-input"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      void onFile(file);
+                    }}
                   />
-                </label>
-                <Button
-                  variant="secondary"
-                  block
-                  disabled={pasted.trim().length === 0}
-                  onClick={() => void submit({ origin: "PASTE", text: pasted })}
-                >
-                  Kiểm tra nội dung
-                </Button>
+                </div>
+
                 <form
                   data-testid="command-form"
                   className="space-y-2"
@@ -622,7 +652,7 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                   }}
                 >
                   <label className="block text-sm">
-                    <span className="mb-1 block font-medium text-slate-800">Hoặc gõ lệnh</span>
+                    <span className="mb-1 block font-medium text-ink">Hoặc gõ lệnh cho Guardian</span>
                     <div className="flex gap-2">
                       <input
                         type="text"
@@ -652,38 +682,56 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
                   )}
                   {commandResult && renderCommandResult(commandResult)}
                 </form>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={secondaryBtn}
-                    onClick={() => {
-                      qrFileModeRef.current = false;
-                      fileRef.current?.click();
-                    }}
-                  >
-                    Chọn / chụp ảnh
-                  </button>
-                  <button type="button" className={secondaryBtn} onClick={() => void startQr()}>
-                    Quét QR
-                  </button>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    data-testid="guardian-file-input"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = "";
-                      void onFile(file);
-                    }}
-                  />
-                </div>
-                <div className="divide-y divide-slate-200 rounded-card bg-slate-50 px-3">
-                  <ConsentToggle checked={consent} onChange={setConsent} />
-                  <ClipboardToggle checked={clipboardCheck} onChange={onClipboardToggle} />
-                </div>
+
+                <details
+                  data-testid="manual-entry"
+                  open={manualOpen}
+                  onToggle={(e) => setManualOpen(e.currentTarget.open)}
+                  className="group rounded-card border border-line"
+                >
+                  <summary className={DISCLOSURE}>
+                    Không dán được? Nhập nội dung thủ công
+                    <ChevronIcon className="h-5 w-5 shrink-0 transition-transform group-open:rotate-90" />
+                  </summary>
+                  <div className="space-y-2 px-3 pb-3">
+                    <label className="block text-sm">
+                      <span className="mb-1 block font-medium text-ink">Dán nội dung cần kiểm tra</span>
+                      <textarea
+                        ref={pasteRef}
+                        className="h-24 w-full rounded-btn border border-slate-300 p-3 text-base placeholder:text-slate-500"
+                        placeholder="Tin nhắn, đường dẫn hoặc thông tin chuyển khoản…"
+                        value={pasted}
+                        onChange={(e) => setPasted(e.target.value)}
+                      />
+                    </label>
+                    <Button
+                      variant="secondary"
+                      block
+                      disabled={pasted.trim().length === 0}
+                      onClick={() => void submit({ origin: "PASTE", text: pasted })}
+                    >
+                      Kiểm tra nội dung
+                    </Button>
+                  </div>
+                </details>
+
+                <details data-testid="privacy-settings" className="group rounded-card bg-canvas">
+                  <summary className={DISCLOSURE}>
+                    <span>
+                      <span className="block">Quyền riêng tư</span>
+                      <span className="block text-xs font-normal text-ink-muted">
+                        Lưu bằng chứng: {consent ? "bật" : "tắt"}. Tự đọc clipboard: {clipboardCheck ? "bật" : "tắt"}.
+                      </span>
+                    </span>
+                    <ChevronIcon className="h-5 w-5 shrink-0 transition-transform group-open:rotate-90" />
+                  </summary>
+                  <div className="divide-y divide-line px-3">
+                    <ConsentToggle checked={consent} onChange={setConsent} />
+                    <ClipboardToggle checked={clipboardCheck} onChange={onClipboardToggle} />
+                  </div>
+                </details>
+                </>
+                )}
               </div>
             )}
           </motion.section>

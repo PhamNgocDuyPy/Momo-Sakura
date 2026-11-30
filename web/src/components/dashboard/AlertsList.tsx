@@ -42,10 +42,11 @@ export function alertHint(a: WalletAlert): string | null {
     : null;
 }
 
+/** Red is reserved for HARD_HOLD (docs/BRAND.md): a bill spike is a caution, a renewal is information. */
 const STYLE: Record<WalletAlert["type"], { box: string; label: string }> = {
-  BILL_SPIKE: { box: "border-red-300 bg-red-50 text-red-800", label: "Hóa đơn tăng" },
-  RENEWAL_SOON: { box: "border-amber-300 bg-amber-50 text-amber-900", label: "Sắp gia hạn" },
-  UNUSED_SUBSCRIPTION: { box: "border-slate-300 bg-slate-50 text-slate-800", label: "Gói ít dùng" },
+  BILL_SPIKE: { box: "border-caution-line bg-caution-bg text-caution-text", label: "Hóa đơn tăng" },
+  RENEWAL_SOON: { box: "border-momo-200 bg-momo-50 text-ink", label: "Sắp gia hạn" },
+  UNUSED_SUBSCRIPTION: { box: "border-line bg-canvas text-ink", label: "Gói ít dùng" },
 };
 
 function alertKey(a: WalletAlert): string {
@@ -63,7 +64,7 @@ export default function AlertsList({ alerts, ...names }: { alerts: WalletAlert[]
             const hint = alertHint(a);
             return (
               <li key={alertKey(a)} data-alert-type={a.type} className={`rounded-btn border p-3 ${STYLE[a.type].box}`}>
-                <p className="text-xs font-semibold uppercase tracking-wide">{STYLE[a.type].label}</p>
+                <p className="font-semibold">{STYLE[a.type].label}</p>
                 <p>{alertText(a, names)}</p>
                 {hint && (
                   <p data-testid="alert-hint" className="mt-1 text-sm font-medium">

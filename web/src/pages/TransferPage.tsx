@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import CalmShield from "../components/guardian/CalmShield";
 import ContextElicitation from "../components/guardian/ContextElicitation";
@@ -207,7 +207,7 @@ export default function TransferPage() {
       )}
       {busy && (
         <div role="status" aria-label="Guardian đang kiểm tra" data-testid="transfer-loading" className="space-y-2">
-          <p className="text-sm font-medium text-slate-700">Guardian đang kiểm tra giao dịch…</p>
+          <p className="text-sm font-medium text-ink-muted">Guardian đang kiểm tra giao dịch…</p>
           <Skeleton className="h-16 w-full rounded-card" />
         </div>
       )}

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import QRCode from "qrcode";
 import { ApiError, api } from "../../services/api";
 import type { DecisionTier } from "../../types/api";
@@ -74,7 +74,7 @@ export default function BankHandoff({
   // HARD_HOLD hides the action instead of showing a disabled button.
   if (tier === "HARD_HOLD") {
     return (
-      <p data-testid="bank-handoff-blocked" className="text-sm text-slate-700">
+      <p data-testid="bank-handoff-blocked" className="text-sm text-ink-muted">
         {HARD_LINE_VI}
       </p>
     );
@@ -82,7 +82,7 @@ export default function BankHandoff({
   if (!handoffAllowed) return null;
 
   return (
-    <div data-testid="bank-handoff" className="space-y-2 rounded-card border border-slate-200 bg-white p-3">
+    <div data-testid="bank-handoff" className="space-y-2">
       <Button
         variant="secondary"
         block
@@ -93,7 +93,7 @@ export default function BankHandoff({
         {busy ? "Đang tạo mã QR…" : "Chuyển sang app ngân hàng"}
       </Button>
       {error && (
-        <div role="alert" data-testid="bank-handoff-error" className="space-y-2 rounded-btn bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" data-testid="bank-handoff-error" className="space-y-2 rounded-btn bg-danger-bg p-3 text-sm text-danger-text">
           <p>{error}</p>
           <Button variant="danger" size="sm" disabled={busy} onClick={() => void generate()}>
             Thử lại
@@ -102,12 +102,12 @@ export default function BankHandoff({
       )}
       {qrUrl && (
         <div className="space-y-2 text-center" data-testid="bank-handoff-result">
-          <img src={qrUrl} alt="Mã VietQR để mở trong app ngân hàng" className="mx-auto h-56 w-56 max-w-full rounded-btn border border-slate-200" />
+          <img src={qrUrl} alt="Mã VietQR để mở trong app ngân hàng" className="mx-auto h-56 w-56 max-w-full rounded-btn border border-line" />
           <a
             href={qrUrl}
             download="momo-guardian-vietqr.png"
             data-testid="bank-handoff-download"
-            className="flex min-h-tap items-center justify-center rounded-btn bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800"
+            className="flex min-h-tap items-center justify-center rounded-btn bg-canvas px-3 py-2 text-sm font-medium text-ink"
           >
             Tải mã QR
           </a>

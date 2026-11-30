@@ -61,11 +61,11 @@ export default function FastUnblockDialog({ verdictId, onUnblocked, onCancel }: 
       className="space-y-3 rounded-card border border-slate-300 bg-white p-4 shadow-card focus:outline-none"
     >
       <h3 className="text-lg font-semibold">Mở chặn nhanh</h3>
-      <label className="block text-sm font-medium text-slate-800">
+      <label className="block text-sm font-medium text-ink">
         Mã OTP (mô phỏng)
         <input className={FIELD} inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.trim())} />
       </label>
-      <label className="block text-sm font-medium text-slate-800">
+      <label className="block text-sm font-medium text-ink">
         Mục đích chuyển tiền
         <select className={FIELD} value={purpose} onChange={(e) => setPurpose(e.target.value as FastUnblockPurpose)}>
           {PURPOSES.map((p) => (

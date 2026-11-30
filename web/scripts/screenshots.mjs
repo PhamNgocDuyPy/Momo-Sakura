@@ -138,6 +138,8 @@ async function openPopup(page) {
 }
 
 async function checkPasted(page, text) {
+  const manual = page.getByTestId("manual-entry");
+  if (!(await manual.evaluate((d) => d.open))) await manual.locator("summary").click();
   await page.getByLabel("Dán nội dung cần kiểm tra").fill(text);
   await page.getByRole("button", { name: "Kiểm tra nội dung" }).click();
 }

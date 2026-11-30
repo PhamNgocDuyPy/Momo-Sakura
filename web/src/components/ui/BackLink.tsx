@@ -1,7 +1,7 @@
 import { Link, useInRouterContext } from "react-router-dom";
 
 const CLASS =
-  "inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-xl text-slate-700 hover:bg-slate-200";
+  "inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-xl text-ink-muted hover:bg-slate-200";
 
 /** Icon link back to the dashboard. Falls back to a plain anchor when rendered outside a router. */
 export default function BackLink() {

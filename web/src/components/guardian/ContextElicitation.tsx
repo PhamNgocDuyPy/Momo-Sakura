@@ -17,7 +17,7 @@ interface Props {
 
 export default function ContextElicitation({ onChoose, disabled = false, onInviteChatImage }: Props) {
   return (
-    <section aria-label="Bối cảnh giao dịch" className="rounded-card border border-slate-200 bg-white p-4">
+    <section aria-label="Bối cảnh giao dịch" className="rounded-card border border-line bg-white p-4">
       <p className="text-base font-semibold">Bạn chuyển tiền này vì lý do gì?</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {CHOICES.map((c) => (

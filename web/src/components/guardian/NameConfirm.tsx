@@ -35,12 +35,12 @@ export default function NameConfirm({ confirmation, busy = false, onConfirm, onR
   };
 
   return (
-    <section aria-label="Xác nhận người nhận" className="rounded-card border border-slate-200 bg-white p-4">
+    <section aria-label="Xác nhận người nhận" className="rounded-card border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold">Guardian đọc được tài khoản từ ảnh. Bạn kiểm tra lại nhé.</p>
         {confirmation.sandbox && <SandboxBadge />}
       </div>
-      <p className="mt-2 text-xs text-slate-600">{confirmation.bank_name ?? "Ngân hàng chưa xác định"}</p>
+      <p className="mt-2 text-xs text-ink-muted">{confirmation.bank_name ?? "Ngân hàng chưa xác định"}</p>
       <p data-testid="name-confirm-digits" className="mt-1 font-mono text-lg tracking-widest">
         {digits.join(" ")}
       </p>

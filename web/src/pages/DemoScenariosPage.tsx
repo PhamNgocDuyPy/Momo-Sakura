@@ -159,7 +159,7 @@ export default function DemoScenariosPage() {
         <BackLink />
         <h1 className="text-2xl font-bold">Kịch bản demo</h1>
       </header>
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-ink-muted">
         Kết quả chạy từ trang này không được tính vào thống kê Shield. Dữ liệu là sandbox.
       </p>
       <div className="flex items-center justify-between gap-3">
@@ -195,8 +195,8 @@ export default function DemoScenariosPage() {
                   <p className="text-base font-semibold">
                     {s.id} · {s.title_vi}
                   </p>
-                  <p className="mt-1 text-slate-700">{s.description_vi}</p>
-                  <p className="mt-1 break-words text-xs text-slate-600">
+                  <p className="mt-1 text-ink-muted">{s.description_vi}</p>
+                  <p className="mt-1 break-words text-xs text-ink-muted">
                     Mong đợi: {s.cases.map((c) => describeExpectation(c.expect)).join(" | ")}
                   </p>
                   {missingDebug(s) && (
@@ -207,7 +207,7 @@ export default function DemoScenariosPage() {
                   Chạy
                 </Button>
               </div>
-              {outcome?.status === "running" && <p className="mt-2 text-slate-600">Đang chạy...</p>}
+              {outcome?.status === "running" && <p className="mt-2 text-ink-muted">Đang chạy...</p>}
               {outcome?.status === "passed" && <p className="mt-2 font-semibold text-emerald-800">Đạt</p>}
               {outcome?.status === "failed" && (
                 <div className="mt-2 space-y-1 text-red-800">
@@ -231,7 +231,7 @@ export default function DemoScenariosPage() {
                 </div>
               )}
               {outcome?.status === "passed" && outcome.cases.length > 0 && (
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-ink-muted">
                   Thực tế: {outcome.cases.map((c) => c.actualTier ?? "-").join(" | ")}
                 </p>
               )}

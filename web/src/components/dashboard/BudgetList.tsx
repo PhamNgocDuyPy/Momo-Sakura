@@ -12,7 +12,7 @@ export function budgetColor(percentUsed: number): "green" | "yellow" | "red" {
   return "green";
 }
 
-const BAR_CLASS = { green: "bg-emerald-500", yellow: "bg-amber-500", red: "bg-red-500" } as const;
+const BAR_CLASS = { green: "bg-safe", yellow: "bg-caution", red: "bg-danger" } as const;
 
 export default function BudgetList({ budgets }: { budgets: Budget[] }) {
   return (
@@ -27,7 +27,7 @@ export default function BudgetList({ budgets }: { budgets: Budget[] }) {
               <li key={b.category} data-testid={`budget-${b.category}`} data-color={color}>
                 <div className="flex flex-wrap justify-between gap-x-2 text-sm">
                   <span className="font-medium">{b.label_vi}</span>
-                  <span className="text-slate-600">
+                  <span className="text-ink-muted">
                     {formatVnd(b.spent_vnd)} / {formatVnd(b.limit_vnd)} ({b.percent_used}%)
                   </span>
                 </div>

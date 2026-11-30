@@ -1,4 +1,4 @@
-﻿import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -17,10 +17,10 @@ const BASE =
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-momo text-white hover:bg-momo-hover active:bg-momo-hover disabled:bg-slate-200 disabled:text-slate-500",
   secondary:
-    "border border-momo bg-white text-momo hover:bg-momo-tint disabled:border-slate-200 disabled:bg-white disabled:text-slate-500",
-  ghost: "bg-transparent text-slate-700 hover:bg-slate-100 disabled:text-slate-500",
+    "border border-momo bg-white text-momo hover:bg-momo-tint disabled:border-line disabled:bg-white disabled:text-slate-500",
+  ghost: "bg-transparent text-ink-muted hover:bg-canvas disabled:text-slate-500",
   danger:
-    "border border-red-600 bg-white text-red-800 hover:bg-red-50 disabled:border-slate-200 disabled:text-slate-500",
+    "border border-red-600 bg-white text-red-800 hover:bg-red-50 disabled:border-line disabled:text-slate-500",
 };
 
 /** Class string for non-button elements (links) that must look like a Button. */

@@ -1,4 +1,4 @@
-﻿import { Children, type ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { formatVnd } from "../../lib/amount";
 import type { CheckResponse, Extensions } from "../../types/api";
 import { TIER_STYLE } from "../ui/tier";
@@ -50,20 +50,20 @@ function ListingPanel({ listing, showTips }: { listing: Listing; showTips: boole
   const reference = safeVnd(listing.reference_price_vnd);
   const pct = cheaperPercent(listing);
   return (
-    <div data-testid="listing-panel" className="mt-3 rounded-btn border border-slate-200 bg-white/80 p-3 text-sm">
-      <h3 className="font-semibold text-slate-900">Giá món hàng</h3>
+    <div data-testid="listing-panel" className="mt-3 rounded-btn border border-line bg-white/80 p-3 text-sm">
+      <h3 className="font-semibold text-ink">Giá món hàng</h3>
       <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
-        <dt className="text-slate-600">Giá rao</dt>
+        <dt className="text-ink-muted">Giá rao</dt>
         <dd data-testid="listing-listed" className="text-right font-medium">
           {listed ?? "Chưa rõ"}
         </dd>
-        <dt className="text-slate-600">Giá tham chiếu</dt>
+        <dt className="text-ink-muted">Giá tham chiếu</dt>
         <dd data-testid="listing-reference" className="text-right font-medium">
           {reference ?? "Chưa có giá tham chiếu"}
         </dd>
         {pct !== null && pct > 0 && (
           <>
-            <dt className="text-slate-600">Rẻ hơn tham chiếu</dt>
+            <dt className="text-ink-muted">Rẻ hơn tham chiếu</dt>
             <dd data-testid="listing-cheaper" className="text-right font-semibold text-amber-900">
               {pct}%
             </dd>
@@ -71,7 +71,7 @@ function ListingPanel({ listing, showTips }: { listing: Listing; showTips: boole
         )}
       </dl>
       {showTips && (
-        <div data-testid="safe-payment-tips" className="mt-2 rounded-btn bg-slate-50 p-2 text-slate-800">
+        <div data-testid="safe-payment-tips" className="mt-2 rounded-btn bg-canvas p-2 text-ink">
           <p className="font-medium">Cách thanh toán an toàn hơn</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             <li>Ưu tiên thanh toán khi nhận hàng (COD) và kiểm tra hàng trước khi trả tiền.</li>
@@ -87,8 +87,8 @@ function ListingPanel({ listing, showTips }: { listing: Listing; showTips: boole
 function PromoPanel({ promo }: { promo: Promo }) {
   const official = promo.official_promo;
   return (
-    <div data-testid="promo-panel" className="mt-3 rounded-btn border border-slate-200 bg-white/80 p-3 text-sm">
-      <h3 className="font-semibold text-slate-900">Khuyến mãi của {promo.brand}</h3>
+    <div data-testid="promo-panel" className="mt-3 rounded-btn border border-line bg-white/80 p-3 text-sm">
+      <h3 className="font-semibold text-ink">Khuyến mãi của {promo.brand}</h3>
       <p
         data-testid="promo-match"
         className={`mt-1 font-medium ${promo.matched ? "text-emerald-800" : "text-amber-900"}`}
@@ -98,11 +98,11 @@ function PromoPanel({ promo }: { promo: Promo }) {
           : "Chưa thấy khuyến mãi chính thức nào khớp với nội dung này."}
       </p>
       {official ? (
-        <p data-testid="promo-official" className="mt-1 text-slate-700">
+        <p data-testid="promo-official" className="mt-1 text-ink-muted">
           Khuyến mãi chính thức: {official.title_vi} (đến {viDate(official.valid_to)})
         </p>
       ) : (
-        <p className="mt-1 text-slate-600">Guardian chưa có thông tin khuyến mãi chính thức để đối chiếu.</p>
+        <p className="mt-1 text-ink-muted">Guardian chưa có thông tin khuyến mãi chính thức để đối chiếu.</p>
       )}
     </div>
   );
@@ -116,7 +116,8 @@ export default function ResultCard({ response, showQuestions = false, children }
   const bullets = calm ? verdict.evidence_bullets.slice(0, CALM_MAX_BULLETS) : verdict.evidence_bullets;
   const listing = showListing(response) ? (extensions?.listing ?? null) : null;
   const promo = calm ? null : (extensions?.promo ?? null);
-  const questions = !calm && showQuestions ? verdict.system2_check_questions : [];
+  // Inside Calm Shield the transfer gate is hidden, so the self-check questions are shown here instead.
+  const questions = calm ? verdict.system2_check_questions.slice(0, 2) : showQuestions ? verdict.system2_check_questions : [];
   return (
     <section
       aria-label="Kết quả kiểm tra"
@@ -129,7 +130,7 @@ export default function ResultCard({ response, showQuestions = false, children }
       </div>
       {bullets.length > 0 && (
         <ul
-          className={`mt-3 list-disc space-y-1.5 pl-5 ${calm ? "text-[1.125rem] font-medium text-slate-900" : "text-sm text-slate-800"}`}
+          className={`mt-3 list-disc space-y-1.5 pl-5 ${calm ? "text-[1.125rem] font-medium text-ink" : "text-sm text-ink"}`}
         >
           {bullets.map((b) => (
             <li key={b}>{b}</li>
@@ -137,13 +138,16 @@ export default function ResultCard({ response, showQuestions = false, children }
         </ul>
       )}
       {questions.length > 0 && (
-        <div data-testid="result-questions" className="mt-3 rounded-btn bg-white/70 p-3 text-sm text-slate-800">
-          <p className="font-semibold">Bạn tự hỏi nhé</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            {questions.map((q) => (
-              <li key={q}>{q}</li>
-            ))}
-          </ul>
+        <div
+          data-testid="result-questions"
+          className={`mt-3 rounded-btn bg-white/70 p-3 text-ink ${calm ? "text-base" : "text-sm"}`}
+        >
+          <p className="font-semibold">Tự hỏi trước khi chuyển</p>
+          {questions.map((q) => (
+            <p key={q} className="mt-1">
+              {q}
+            </p>
+          ))}
         </div>
       )}
       {listing && <ListingPanel listing={listing} showTips={response.ui_hints.safe_payment_tips} />}

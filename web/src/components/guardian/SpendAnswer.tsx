@@ -26,7 +26,7 @@ export default function SpendAnswer({ answer }: { answer: SpendAnswerResult }) {
       data-testid="spend-answer"
       className="space-y-3 rounded-card border border-momo-ring/40 bg-momo-tint p-4"
     >
-      <p data-testid="spend-answer-text" className="text-sm font-medium text-slate-900">
+      <p data-testid="spend-answer-text" className="text-sm font-medium text-ink">
         {answer.answer_vi}
       </p>
       <div className="flex items-baseline justify-between gap-2">
@@ -57,7 +57,7 @@ export default function SpendAnswer({ answer }: { answer: SpendAnswerResult }) {
       ) : (
         <EmptyState>Chưa có giao dịch trong khoảng thời gian này.</EmptyState>
       )}
-      <p className="text-xs text-slate-600">Dữ liệu ví mô phỏng (sandbox).</p>
+      <p className="text-xs text-ink-muted">Dữ liệu ví mô phỏng (sandbox).</p>
     </section>
   );
 }

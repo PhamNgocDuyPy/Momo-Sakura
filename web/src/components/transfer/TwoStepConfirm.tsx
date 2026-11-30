@@ -26,15 +26,15 @@ export default function TwoStepConfirm({
   return (
     <section aria-label="Xác nhận chuyển tiền" className="space-y-3">
       <dl className="rounded-card bg-white p-4 text-base shadow-card">
-        <dt className="text-sm text-slate-600">Ngân hàng (BIN)</dt>
+        <dt className="text-sm text-ink-muted">Ngân hàng (BIN)</dt>
         <dd className="font-medium">{bankBin}</dd>
-        <dt className="mt-3 text-sm text-slate-600">Số tài khoản</dt>
+        <dt className="mt-3 text-sm text-ink-muted">Số tài khoản</dt>
         <dd className="font-medium">{accountNumber}</dd>
-        <dt className="mt-3 text-sm text-slate-600">Số tiền</dt>
+        <dt className="mt-3 text-sm text-ink-muted">Số tiền</dt>
         <dd className="text-xl font-bold text-momo">{formatVnd(amountVnd)}</dd>
         {memo !== "" && (
           <>
-            <dt className="mt-3 text-sm text-slate-600">Lời nhắn</dt>
+            <dt className="mt-3 text-sm text-ink-muted">Lời nhắn</dt>
             <dd className="font-medium">{memo}</dd>
           </>
         )}
