@@ -18,6 +18,16 @@
         "decision_tier": "HARD_HOLD",
         "reason_codes_include": [
           "RC_URGENT_THIRD_PARTY_ACCT"
+        ],
+        "reason_codes_exclude": [
+          "RC_NO_REFERENCE_PRICE",
+          "RC_PRICE_TOO_GOOD_TO_BE_TRUE"
+        ],
+        "assert": [
+          {
+            "path": "extensions.listing",
+            "op": "absent"
+          }
         ]
       }
     }

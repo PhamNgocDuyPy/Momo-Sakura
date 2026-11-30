@@ -67,7 +67,9 @@ from guardian.schemas.enums import (
     ContentOrigin,
     DecisionTier,
     HardSource,
+    ProductCategory,
     QrResult,
+    ScamPlaybook,
     SourceIntegrity,
     StopCode,
 )
@@ -677,6 +679,25 @@ class FlowBOrchestrator:
 
     # ------------------------------------------------------------------ extensions F3/F4/F5
 
+    @staticmethod
+    def _should_check_listing(req: FlowBCheckRequest, extraction: QuarantinedExtraction) -> bool:
+        """F4 runs in SHOP mode, or for a real listing (product known) in a C2C/no-scam context."""
+        listing = extraction.listing
+        if listing is None:
+            return False
+        if req.mode == ContentMode.SHOP:
+            return True
+        has_product = listing.product_key is not None or listing.product_category not in (
+            None,
+            ProductCategory.OTHER,
+        )
+        return (
+            has_product
+            and listing.listed_price_vnd is not None
+            and extraction.scam_playbook
+            in (ScamPlaybook.NONE_DETECTED, ScamPlaybook.C2C_DEPOSIT_OR_FAKE_RECEIPT)
+        )
+
     async def _apply_extensions(
         self,
         ctx: RequestContext,
@@ -707,9 +728,7 @@ class FlowBOrchestrator:
                 items_sum_vnd=sum(i.quantity * i.unit_price_vnd for i in items),
             )
 
-        if extraction.listing is not None and (
-            req.mode == ContentMode.SHOP or extraction.listing.listed_price_vnd is not None
-        ):
+        if extraction.listing is not None and self._should_check_listing(req, extraction):
             prices = (await self._runner.call("lookup_reference_price", ctx)).result
             shop = check_listing(extraction.listing, prices, url_results, cues)
             for floor in shop.floors:
