@@ -601,6 +601,22 @@ Phạm vi loại trừ: tối ưu chịu tải, tích hợp MoMo/NAPAS/SIMO th�
 4. WHILE và sau khi quét, THE Guardian_Extension SHALL hiển thị cho người dùng số tin nhắn đã đọc và cho phép mở xem danh sách các tin nhắn đó (chỉ hiển thị cục bộ, không gửi thêm).
 5. THE `docs/FLOWS_AND_GLOSSARY.md` SHALL có mục mô tả, cho từng điểm vào và từng tính năng, người dùng đưa vào gì (đầu vào), người dùng nhìn thấy và làm được gì (đầu ra), và dữ liệu nào rời khỏi thiết bị.
 
+### Requirement 39: Quét ảnh chụp màn hình trong tiện ích
+**User Story:** Là người dùng, tôi muốn Guardian quét cả những gì là ảnh trên màn hình (ảnh chụp tin nhắn, mã QR, biên lai được gửi trong khung chat), để không bỏ sót lừa đảo nằm trong ảnh.
+#### Acceptance Criteria
+1. WHEN người dùng chọn "Quét ảnh màn hình" (nút trong bảng của bong bóng, menu chuột phải hoặc phím tắt riêng), THE Guardian_Extension SHALL chụp phần đang hiển thị của tab bằng `chrome.tabs.captureVisibleTab` và chỉ chụp khi có thao tác của người dùng.
+2. THE Guardian_Extension SHALL chạy OCR tiếng Việt và giải mã QR ngay trong trình duyệt bằng thư viện và dữ liệu ngôn ngữ đóng gói sẵn trong tiện ích, không tải mã hay dữ liệu từ mạng, và không gửi ảnh chụp ra khỏi máy.
+3. WHEN ảnh chụp chứa mã QR, THE Guardian_Extension SHALL gửi payload QR tới Flow B với origin QR_IMAGE; WHEN ảnh chụp có chữ, THE Guardian_Extension SHALL gửi văn bản OCR tới Flow B với origin OCR, để số tài khoản đọc từ ảnh đi qua bước xác nhận tên (R2).
+4. THE Guardian_Extension SHALL hiển thị tiến trình (chụp, đọc chữ, kiểm tra), cho người dùng xem lại văn bản đã đọc, và hiển thị thông báo tiếng Việt khi không đọc được gì hoặc khi thiếu quyền chụp.
+
+### Requirement 40: Chất lượng giao diện và trải nghiệm
+**User Story:** Là người dùng phổ thông, kể cả người lớn tuổi, tôi muốn giao diện rõ ràng, dễ chạm và nhất quán, để dùng được ngay mà không cần hướng dẫn.
+#### Acceptance Criteria
+1. THE Guardian_Web và Guardian_Extension SHALL dùng một bộ màu, cỡ chữ, bo góc và khoảng cách nhất quán theo nhận diện MoMo, với màu theo tier giữ nguyên ý nghĩa (xanh ALLOW, vàng SOFT_FRICTION, đỏ HARD_HOLD) và chữ đạt tương phản tối thiểu WCAG AA.
+2. THE Guardian_Web SHALL có vùng chạm tối thiểu 44×44 px cho mọi nút, vòng focus nhìn thấy được khi dùng bàn phím, nhãn truy cập (aria-label) cho nút chỉ có biểu tượng, và tôn trọng `prefers-reduced-motion`.
+3. THE Guardian_Web SHALL có trạng thái đang tải, rỗng và lỗi rõ ràng bằng tiếng Việt cho mọi màn hình gọi API, và hiển thị đúng trên khung rộng 360 px đến 430 px mà không tràn ngang.
+4. THE Guardian_Web SHALL đóng gói sẵn dữ liệu OCR tiếng Việt để OCR chạy được khi không truy cập CDN.
+
 ## Phụ lục A: Kết quả mong đợi T01–T31
 
 | ID | Kịch bản | Decision_Tier | Reason_Code / kiểm tra chính |

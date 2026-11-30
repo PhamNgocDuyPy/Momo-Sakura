@@ -540,8 +540,9 @@ Quy ước chung cho mọi task:
   - [x] 23.6 Test và build tiện ích
     - vitest cho `capture.ts`, `ndjson.ts`, settings, ResultPanel (không có "100% an toàn", chỉ text từ verdict), lỗi backend; `npm run build` thành công; README hướng dẫn "Load unpacked".
     - _Requirements: 35.3, 35.4, 35.6, 35.9_
-  - [ ]* 23.7 Quét ảnh chụp màn hình
-    - `chrome.tabs.captureVisibleTab` + OCR tesseract.js đóng gói cục bộ, gửi với origin OCR.
+  - [x] 23.7 Quét ảnh chụp màn hình
+    - `chrome.tabs.captureVisibleTab` + OCR tesseract.js và jsQR đóng gói cục bộ (offscreen document), QR → origin QR_IMAGE, chữ → origin OCR (qua R2); tiến trình, xem lại văn bản đã đọc, lỗi tiếng Việt; test.
+    - _Requirements: 39.1, 39.2, 39.3, 39.4_
 
 - [x] 24. Checkpoint – tiện ích Chrome
   - Chạy toàn bộ test backend, web, extension và eval; build extension.
@@ -576,6 +577,22 @@ Quy ước chung cho mọi task:
   - [x] 28.2 Mục "Người dùng đưa vào gì, nhận lại gì" trong `docs/FLOWS_AND_GLOSSARY.md`
     - Bảng cho từng điểm vào (web, tiện ích, chia sẻ, QR, ảnh) và từng tính năng F1–F7, Flow A, Flow B: đầu vào, đầu ra người dùng thấy, hành động tiếp theo, dữ liệu rời thiết bị; test tài liệu.
     - _Requirements: 38.5_
+
+- [x] 29. Rà soát và hoàn thiện UI/UX
+  - [x] 29.1 Web: bộ token giao diện, khả năng truy cập, trạng thái tải/rỗng/lỗi, bố cục 360–430 px, kiểm tra bằng ảnh chụp giao diện thật
+    - _Requirements: 40.1, 40.2, 40.3_
+  - [x] 29.2 Web: đóng gói dữ liệu OCR tiếng Việt trong `web/public/tessdata`
+    - _Requirements: 40.4_
+  - [x] 29.3 Tiện ích: đồng bộ giao diện với web, kiểm tra bằng ảnh chụp
+    - _Requirements: 40.1_
+
+- [x] 30. Sửa lỗi phát hiện qua ảnh chụp giao diện
+  - [x] 30.1 Backend: F4 kiểm tra giá chỉ chạy ở mode SHOP hoặc khi nội dung là bài rao bán (có loại sản phẩm, playbook NONE_DETECTED hoặc C2C); T01 không được có `RC_NO_REFERENCE_PRICE` và `extensions.listing`
+    - _Requirements: 23.1, 16.4_
+  - [x] 30.2 Web: thứ bậc hành động theo tier (SOFT/HARD: "Tạm dừng & xác minh" là chính, "Chuyển ngay" phụ và chỉ mở sau cooldown; handoff ngân hàng chỉ ở ALLOW); dashboard chỉ hiện kỳ hóa đơn gần nhất mỗi nhà cung cấp; sửa nhãn thẻ Lá chắn
+    - _Requirements: 20.5, 27.3, 40.1_
+  - [x] 30.3 Tiện ích: ẩn mã RC_* sau "Chi tiết kỹ thuật", nút hành động luôn nhìn thấy khi thẻ dài
+    - _Requirements: 35.6, 40.1_
 
 ## Notes
 
