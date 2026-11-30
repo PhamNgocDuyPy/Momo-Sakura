@@ -5,6 +5,7 @@ import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
 import { EmptyState, ErrorState } from "../components/ui/StateMessage";
 import { evalApi } from "../services/api";
+import { setDemoMode } from "../lib/demoMode";
 import { useGuardianOptional } from "../state/guardianStore";
 import type { CheckResponse, EvalScenario } from "../types/api";
 
@@ -59,6 +60,8 @@ function isCheckResponse(body: unknown): body is CheckResponse {
 }
 
 export default function DemoScenariosPage() {
+  // Whoever opens the demo page gets the dashboard shortcut back (task 32.3).
+  useEffect(() => setDemoMode(true), []);
   const guardian = useGuardianOptional();
   const dispatch = guardian?.dispatch;
   const [scenarios, setScenarios] = useState<EvalScenario[] | null>(null);
@@ -154,7 +157,7 @@ export default function DemoScenariosPage() {
   const passedCount = finished.filter((s) => outcomes[s.id]?.status === "passed").length;
 
   return (
-    <main className="space-y-3 px-4 pb-28 pt-4">
+    <main className="space-y-3 px-4 pb-28 pt-4 md:mx-auto md:max-w-3xl md:px-6 md:pt-8">
       <header className="flex items-center gap-2">
         <BackLink />
         <h1 className="text-2xl font-bold">Kịch bản demo</h1>
