@@ -205,7 +205,8 @@ export default function ScanPopup({ onTransferNow }: ScanPopupProps = {}) {
 
   const close = (): void => dispatch({ type: "CLOSE_POPUP" });
   // Focus moves into the sheet on open, Tab stays inside, Esc closes, focus returns to the opener (Req 40.2).
-  useDialogFocus(open, dialogRef, close);
+  // The bubble unmounts while the popup is open, so name it as the place focus returns to.
+  useDialogFocus(open, dialogRef, close, () => document.querySelector<HTMLElement>('[data-testid="guardian-bubble"]'));
 
   // Closing the popup cancels in-flight work and clears local results.
   useEffect(() => {
