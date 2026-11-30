@@ -20,7 +20,7 @@ describe("amount", () => {
 });
 
 describe("session", () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => localStorage.clear());
   it("creates a stable uuid", () => {
     const a = getSessionId();
     expect(a).toMatch(/^[0-9a-f-]{36}$/);
