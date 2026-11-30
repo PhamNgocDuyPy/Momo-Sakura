@@ -4,6 +4,7 @@ import BankHandoff from "../transfer/BankHandoff";
 import Button from "../ui/Button";
 import { useCalm } from "./CalmShield";
 import CooldownGate from "./CooldownGate";
+import ReachOut from "./ReachOut";
 import TransferNowButton, { canShowTransferNow, type TransferNavState } from "./TransferNowButton";
 
 export const PAUSE_LABEL_VI = "Tạm dừng & xác minh";
@@ -70,6 +71,7 @@ export default function TierActions({ response, confirmationToken, onTransfer }:
     return (
       <>
         <PauseVerifyButton />
+        <ReachOut hints={response.ui_hints} />
         {handoff}
       </>
     );

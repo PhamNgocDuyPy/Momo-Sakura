@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { UiHints } from "../../types/api";
 import { findVietnameseVoice, speak, stopSpeaking } from "../../services/tts";
-import { PhoneIcon } from "../ui/icons";
+import ReachOut from "./ReachOut";
 import { ShieldIcon } from "./GuardianBubble";
 
 export const CALM_BANNER_VI = "MoMo không bao giờ gọi điện yêu cầu bạn chuyển tiền";
@@ -14,17 +14,7 @@ export function useCalm(): boolean {
   return useContext(CalmContext);
 }
 
-/** Formats "1900545441" as "1900 5454 41" and "0901234567" as "0901 234 567"; other formats unchanged. */
-export function formatPhone(phone: string): string {
-  const d = phone.replace(/\D/g, "");
-  if (/^1900\d{6}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 8)} ${d.slice(8)}`;
-  if (/^0\d{9}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
-  return phone;
-}
-
-function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
-}
+export { formatPhone } from "./ReachOut";
 
 interface Props {
   hints: UiHints;
@@ -60,14 +50,6 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
   if (!active) return <>{children}</>;
 
   const shown = bullets.slice(0, CALM_MAX_BULLETS);
-  const callTargets: { key: string; label: string; phone: string }[] = [];
-  if (hints.hotline) {
-    callTargets.push({ key: "hotline", label: "Tổng đài", phone: hints.hotline });
-  }
-  hints.trusted_contacts.forEach((c, i) => {
-    callTargets.push({ key: `tc${i}`, label: `Gọi ${c.name}`, phone: c.phone });
-  });
-
   const readAloud = (): void => {
     void speak([CALM_BANNER_VI, ...shown].join(". "), voice);
   };
@@ -87,7 +69,7 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
         {children}
 
         {/* Sticky so the primary action stays on screen while the reasons above are read (Req 27.4). */}
-        <div className="sticky bottom-0 z-10 -mx-4 bg-white/95 px-4 pb-2 pt-2 backdrop-blur">
+        <div className="sticky bottom-0 z-10 -mx-4 bg-white/95 px-4 pb-2 pt-2 backdrop-blur md:-mx-6 md:px-6">
         <button
           type="button"
           data-testid="calm-pause"
@@ -106,26 +88,7 @@ export default function CalmShield({ hints, bullets = [], onPause, onContinue, d
           </p>
         )}
 
-        {callTargets.length > 0 && (
-          <div
-            data-testid="calm-call-list"
-            className={`grid gap-2 ${callTargets.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
-          >
-            {callTargets.map((t) => (
-              <a
-                key={t.key}
-                href={telHref(t.phone)}
-                className="flex min-h-[56px] items-center gap-2 rounded-btn border border-momo bg-white px-3 py-2 text-momo hover:bg-momo-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2"
-              >
-                <PhoneIcon className="h-5 w-5 shrink-0" />
-                <span className="min-w-0 leading-tight">
-                  <span className="block text-base font-bold">{t.label}</span>
-                  <span className="block text-sm text-ink-muted">{formatPhone(t.phone)}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
+        <ReachOut hints={hints} testId="calm-call-list" />
 
         {voice && (
           <button
