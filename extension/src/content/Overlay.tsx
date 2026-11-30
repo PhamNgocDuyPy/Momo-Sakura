@@ -116,7 +116,7 @@ export default function Overlay({ state, webUrl, onClose, onRetry, read, scan }:
               tabIndex={-1}
               style={{ outline: "none" }}
               data-testid="guardian-dialog"
-              className="pointer-events-auto max-h-[calc(100vh-2rem)] w-full max-w-[400px] overflow-y-auto rounded-card bg-white px-4 pb-0 pt-4 text-slate-900 shadow-2xl outline-none"
+              className="pointer-events-auto max-h-[calc(100vh-2rem)] w-full max-w-[400px] overflow-y-auto rounded-card bg-white px-4 pb-0 pt-4 text-ink shadow-2xl outline-none"
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}

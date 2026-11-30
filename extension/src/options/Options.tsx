@@ -18,8 +18,8 @@ async function ensureHostPermission(backendUrl: string): Promise<void> {
 }
 
 const FIELD =
-  "mt-1 min-h-touch w-full rounded-btn border border-slate-300 bg-white px-3 py-2 text-base text-slate-900";
-const CARD = "mt-6 rounded-card border border-slate-200 bg-white p-4 shadow-sm";
+  "mt-1 min-h-touch w-full rounded-btn border border-slate-300 bg-white px-3 py-2 text-base text-ink";
+const CARD = "mt-6 rounded-card border border-line bg-white p-4 shadow-sm";
 
 export default function Options() {
   const [backend, setBackend] = useState(DEFAULT_BACKEND_URL);
@@ -102,14 +102,14 @@ export default function Options() {
   };
 
   return (
-    <main className="mx-auto max-w-xl p-6 text-slate-900">
+    <main className="mx-auto max-w-xl p-6 text-ink">
       <header className="flex items-center gap-3">
         <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-btn bg-momo text-xl font-bold text-white">
           M
         </span>
         <div>
           <h1 className="text-2xl font-bold leading-tight text-momo">MoMo Guardian</h1>
-          <p className="text-base text-slate-600">Cài đặt tiện ích Chrome</p>
+          <p className="text-base text-ink-muted">Cài đặt tiện ích Chrome</p>
         </div>
       </header>
 
@@ -117,7 +117,7 @@ export default function Options() {
         <h2 id="opt-connect" className="text-lg font-semibold">
           Kết nối
         </h2>
-        <p className="mt-1 text-base text-slate-600">Địa chỉ backend và ứng dụng web mà tiện ích sử dụng.</p>
+        <p className="mt-1 text-base text-ink-muted">Địa chỉ backend và ứng dụng web mà tiện ích sử dụng.</p>
         <label className="mt-4 block text-base font-medium">
           Địa chỉ backend
           <input
@@ -152,8 +152,8 @@ export default function Options() {
             data-testid="options-notice"
             className={`mt-4 rounded-btn border px-3 py-2 text-base ${
               notice.kind === "ok"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-red-300 bg-red-50 text-red-800"
+                ? "border-safe-line bg-safe-bg text-safe-text"
+                : "border-danger-line bg-danger-bg text-danger-text"
             }`}
           >
             {notice.text}
@@ -165,11 +165,11 @@ export default function Options() {
         <h2 id="opt-scan" className="text-lg font-semibold">
           Quét ảnh màn hình
         </h2>
-        <p className="mt-1 text-base text-slate-700">
+        <p className="mt-1 text-base text-ink-muted">
           Guardian chụp phần màn hình đang hiển thị, rồi đọc chữ và mã QR ngay trên máy bạn. Ảnh chụp không bao giờ rời
           khỏi máy. Chỉ chữ hoặc nội dung mã QR đọc được mới được gửi tới backend để kiểm tra.
         </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base text-slate-700">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base text-ink-muted">
           <li>
             Luôn dùng được, không cần cấp thêm quyền: nhấn <strong>Alt+Shift+G</strong>, bấm chuột phải vào trang rồi
             chọn &quot;Quét ảnh màn hình bằng MoMo Guardian&quot;, hoặc bấm biểu tượng tiện ích trên thanh công cụ.
@@ -203,8 +203,8 @@ export default function Options() {
             data-testid="scan-permission-notice"
             className={`mt-3 rounded-btn border px-3 py-2 text-base ${
               scanNotice.kind === "ok"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-amber-300 bg-amber-50 text-amber-900"
+                ? "border-safe-line bg-safe-bg text-safe-text"
+                : "border-caution-line bg-caution-bg text-caution-text"
             }`}
           >
             {scanNotice.text}
@@ -216,17 +216,17 @@ export default function Options() {
         <h2 id="opt-auto" className="text-lg font-semibold">
           Tự động bảo vệ
         </h2>
-        <p className="mt-1 text-base text-slate-700">
+        <p className="mt-1 text-base text-ink-muted">
           Mặc định tắt. Khi bật cho một trang, tiện ích chấm điểm tin nhắn mới ngay trong trình duyệt (không gửi gì ra
           mạng) và gắn nhãn &quot;Guardian: nên kiểm tra&quot; cạnh tin đáng ngờ. Chỉ khi bạn bấm nhãn, tin đó mới được
           gửi đi kiểm tra. Nhãn không phải là kết luận.
         </p>
         <ul className="mt-3 space-y-2" data-testid="auto-protect-list">
-          {hosts.length === 0 && <li className="text-base text-slate-600">Chưa bật cho trang nào.</li>}
+          {hosts.length === 0 && <li className="text-base text-ink-muted">Chưa bật cho trang nào.</li>}
           {hosts.map((h) => (
             <li
               key={h}
-              className="flex items-center justify-between gap-3 rounded-btn border border-slate-200 bg-slate-50 px-3 py-1 text-base"
+              className="flex items-center justify-between gap-3 rounded-btn border border-line bg-canvas px-3 py-1 text-base"
             >
               <span>
                 {h}: <strong>Bật</strong>
@@ -251,7 +251,7 @@ export default function Options() {
         </div>
       </section>
 
-      <p className="mt-6 break-all text-sm text-slate-600">Mã phiên: {sessionId || "…"}</p>
+      <p className="mt-6 break-all text-sm text-ink-muted">Mã phiên: {sessionId || "…"}</p>
     </main>
   );
 }

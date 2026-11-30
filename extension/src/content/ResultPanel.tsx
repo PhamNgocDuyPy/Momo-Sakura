@@ -38,7 +38,7 @@ export default function ResultPanel({ response, webUrl, onClose }: Props) {
         </h2>
       </div>
       {verdict.evidence_bullets.length > 0 && (
-        <ul data-testid="evidence" className="mt-3 list-disc space-y-1 pl-5 text-base text-slate-800">
+        <ul data-testid="evidence" className="mt-3 list-disc space-y-1 pl-5 text-base text-ink">
           {verdict.evidence_bullets.map((b) => (
             <li key={b}>{b}</li>
           ))}
@@ -46,8 +46,8 @@ export default function ResultPanel({ response, webUrl, onClose }: Props) {
       )}
       {verdict.system2_check_questions.length > 0 && (
         <div data-testid="system2" className="mt-4 rounded-btn bg-white p-3 text-base">
-          <p className="font-semibold text-slate-900">Hãy tự hỏi trước khi chuyển tiền</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-800">
+          <p className="font-semibold text-ink">Hãy tự hỏi trước khi chuyển tiền</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-ink">
             {verdict.system2_check_questions.map((q) => (
               <li key={q}>{q}</li>
             ))}
@@ -57,17 +57,17 @@ export default function ResultPanel({ response, webUrl, onClose }: Props) {
       {response.name_confirmation && (
         <p
           data-testid="name-confirmation-note"
-          className="mt-4 rounded-btn border border-momo-ring bg-momo-tint p-3 text-base text-slate-900"
+          className="mt-4 rounded-btn border border-momo-ring bg-momo-tint p-3 text-base text-ink"
         >
           {NAME_CONFIRM_NOTE_VI}
         </p>
       )}
       {cooling && (
-        <p data-testid="cooling" className="mt-4 text-base font-medium text-slate-800">
+        <p data-testid="cooling" className="mt-4 text-base font-medium text-ink">
           {cooling}
         </p>
       )}
-      <p className="mt-4 text-xs text-slate-600">
+      <p className="mt-4 text-xs text-ink-muted">
         Kết quả chỉ để tham khảo. Hãy xác minh qua kênh chính thức trước khi chuyển tiền.
       </p>
       <TechnicalDetails codes={verdict.reason_codes} />

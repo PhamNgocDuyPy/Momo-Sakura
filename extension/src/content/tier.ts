@@ -5,22 +5,22 @@ export const TIER_STYLE: Record<
   { box: string; title: string; chip: string; label: string; icon: string }
 > = {
   ALLOW: {
-    box: "border-emerald-300 bg-emerald-50",
-    title: "text-emerald-800",
+    box: "border-safe-line bg-safe-bg",
+    title: "text-safe-text",
     chip: "bg-emerald-700",
     label: "Chưa thấy dấu hiệu bất thường",
     icon: "M5 12.5l4.2 4.2L19 7",
   },
   SOFT_FRICTION: {
-    box: "border-amber-300 bg-amber-50",
-    title: "text-amber-900",
+    box: "border-caution-line bg-caution-bg",
+    title: "text-caution-text",
     chip: "bg-amber-600",
     label: "Cần kiểm tra thêm trước khi chuyển",
     icon: "M12 7v6M12 16.8v.2",
   },
   HARD_HOLD: {
-    box: "border-red-300 bg-red-50",
-    title: "text-red-800",
+    box: "border-danger-line bg-danger-bg",
+    title: "text-danger-text",
     chip: "bg-red-700",
     label: "Guardian đã tạm giữ giao dịch này",
     icon: "M7 7l10 10M17 7L7 17",

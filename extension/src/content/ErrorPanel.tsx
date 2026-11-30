@@ -12,7 +12,7 @@ export default function ErrorPanel({ message, onRetry, onClose }: Props) {
     <section
       role="alert"
       data-testid="error-panel"
-      className="rounded-card border-2 border-slate-300 bg-slate-50 p-4"
+      className="rounded-card border-2 border-slate-300 bg-canvas p-4"
     >
       <div className="flex items-center gap-3">
         <span
@@ -21,12 +21,12 @@ export default function ErrorPanel({ message, onRetry, onClose }: Props) {
         >
           ?
         </span>
-        <h2 className="text-lg font-bold leading-snug text-slate-900">Chưa kiểm tra được</h2>
+        <h2 className="text-lg font-bold leading-snug text-ink">Chưa kiểm tra được</h2>
       </div>
-      <p data-testid="error-message" className="mt-3 text-base text-slate-800">
+      <p data-testid="error-message" className="mt-3 text-base text-ink">
         {message}
       </p>
-      <p className="mt-3 text-xs text-slate-600">
+      <p className="mt-3 text-xs text-ink-muted">
         Chưa có kết luận nào về nội dung này. Đừng chuyển tiền nếu bạn còn nghi ngờ.
       </p>
       <ActionBar>

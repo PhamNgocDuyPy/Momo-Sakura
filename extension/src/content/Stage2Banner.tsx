@@ -28,7 +28,7 @@ export default function Stage2Banner({ event }: { event: Stage2Event }) {
         role="status"
         data-testid="stage2-warning"
         data-tier={event.provisional_tier}
-        className="w-full rounded-btn border border-amber-300 bg-amber-50 px-3 py-3 text-center text-base font-semibold text-amber-900"
+        className="w-full rounded-btn border border-caution-line bg-caution-bg px-3 py-3 text-center text-base font-semibold text-caution-text"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
       >

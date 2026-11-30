@@ -21,8 +21,8 @@ export default function ReadSummary({ info }: { info: ReadInfo }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   return (
-    <div data-testid="read-summary" className="mb-3 rounded-btn border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700">
-      <p data-testid="read-summary-text" className="pt-2 font-medium text-slate-800">
+    <div data-testid="read-summary" className="mb-3 rounded-btn border border-line bg-canvas px-3 py-1 text-sm text-ink-muted">
+      <p data-testid="read-summary-text" className="pt-2 font-medium text-ink">
         {readSummaryText(info)}
       </p>
       <button
@@ -39,10 +39,10 @@ export default function ReadSummary({ info }: { info: ReadInfo }) {
         <ol
           id={listId}
           data-testid="read-list"
-          className="mt-2 max-h-40 space-y-1 overflow-y-auto border-t border-slate-200 pt-2"
+          className="mt-2 max-h-40 space-y-1 overflow-y-auto border-t border-line pt-2"
         >
           {info.messages.map((m, i) => (
-            <li key={i} className="whitespace-pre-wrap break-words rounded-lg bg-white px-2 py-1 text-slate-800">
+            <li key={i} className="whitespace-pre-wrap break-words rounded-lg bg-white px-2 py-1 text-ink">
               {m}
             </li>
           ))}

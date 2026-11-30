@@ -121,7 +121,7 @@ export default function ScanAnimation({ phase, charCount, screenshot }: Props) {
       <motion.p
         key={`${phase}-${screenshot?.step ?? ""}`}
         data-testid="scan-headline"
-        className="text-center text-base font-semibold text-slate-900"
+        className="text-center text-base font-semibold text-ink"
         initial={reduced ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -166,7 +166,7 @@ export default function ScanAnimation({ phase, charCount, screenshot }: Props) {
                   i + 1
                 )}
               </span>
-              <span className={s === "todo" ? "text-slate-500" : s === "active" ? "font-semibold text-slate-900" : "text-slate-700"}>
+              <span className={s === "todo" ? "text-slate-500" : s === "active" ? "font-semibold text-ink" : "text-ink-muted"}>
                 {label}
               </span>
             </li>

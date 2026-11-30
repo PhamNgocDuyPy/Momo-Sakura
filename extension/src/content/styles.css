@@ -28,9 +28,9 @@
     @apply g-btn bg-momo text-white hover:bg-momo-hover;
   }
   .g-btn-secondary {
-    @apply g-btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply g-btn border border-slate-300 bg-white text-ink-muted hover:bg-canvas;
   }
   .g-icon-btn {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-btn text-slate-600 hover:bg-slate-100;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-btn text-ink-muted hover:bg-canvas;
   }
 }

@@ -19,14 +19,14 @@ export default function CalmShield({ response, webUrl, onClose }: Props) {
       aria-label="Kết quả kiểm tra"
       data-testid="calm-shield"
       data-tier={verdict.decision_tier}
-      className="space-y-3 rounded-card border-2 border-slate-900 bg-white p-4 text-[1.125rem] leading-relaxed text-slate-900"
+      className={`space-y-3 rounded-card border p-4 text-[1.125rem] leading-relaxed text-ink ${style.box}`}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
     >
       <p
         role="alert"
         data-testid="calm-banner"
-        className="rounded-btn bg-slate-900 px-4 py-3 text-[1.25rem] font-bold leading-snug text-white"
+        className="rounded-btn bg-momo-deep px-4 py-3 text-[1.125rem] font-bold leading-snug text-white"
       >
         {CALM_BANNER_VI}
       </p>
@@ -49,7 +49,7 @@ export default function CalmShield({ response, webUrl, onClose }: Props) {
         <a
           href={telHref(hints.hotline)}
           data-testid="calm-hotline"
-          className="flex min-h-touch items-center justify-center rounded-btn border-2 border-slate-900 px-4 py-3 text-center font-bold text-slate-900"
+          className="flex min-h-touch items-center justify-center rounded-btn border border-momo bg-white px-4 py-3 text-center font-bold text-momo hover:bg-momo-tint"
         >
           Gọi tổng đài {hints.hotline}
         </a>

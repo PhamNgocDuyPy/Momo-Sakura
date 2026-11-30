@@ -117,7 +117,7 @@ export default function Bubble({ onTap, onScan, autoProtect = false, onToggleAut
               data-testid="guardian-auto-toggle"
               title={autoProtect ? "Tự động bảo vệ đang bật trên trang này. Bấm để tắt." : "Bật Tự động bảo vệ cho trang này"}
               className={`${PILL} ${
-                autoProtect ? "border-amber-400 bg-amber-100 text-amber-900" : "border-slate-300 bg-white text-slate-700"
+                autoProtect ? "border-amber-400 bg-amber-100 text-caution-text" : "border-slate-300 bg-white text-ink-muted"
               }`}
               onMouseDown={(e) => e.preventDefault()}
               onClick={onToggleAutoProtect}

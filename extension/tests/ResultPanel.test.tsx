@@ -13,8 +13,8 @@ describe("ResultPanel", () => {
     const { container } = render(<ResultPanel response={makeResponse()} webUrl={WEB} onClose={() => {}} />);
     const panel = screen.getByTestId("result-panel");
     expect(panel).toHaveAttribute("data-tier", "HARD_HOLD");
-    expect(panel.className).toContain("border-red-300");
-    expect(panel.className).toContain("bg-red-50");
+    expect(panel.className).toContain("border-danger-line");
+    expect(panel.className).toContain("bg-danger-bg");
     expect(screen.getByTestId("tier-label")).toHaveTextContent("Guardian đã tạm giữ giao dịch này");
     expect(screen.getByText("Người gửi tự xưng là công an và đòi chuyển tiền gấp.")).toBeInTheDocument();
     expect(screen.getByTestId("system2")).toHaveTextContent("Cơ quan chức năng có bao giờ");
@@ -95,7 +95,7 @@ describe("ResultPanel", () => {
       cooling_off_seconds: 0,
     };
     const { container } = render(<ResultPanel response={response} webUrl={WEB} onClose={() => {}} />);
-    expect(screen.getByTestId("result-panel").className).toContain("bg-emerald-50");
+    expect(screen.getByTestId("result-panel").className).toContain("bg-safe-bg");
     expect(screen.getByTestId("tier-label")).toHaveTextContent("Chưa thấy dấu hiệu bất thường");
     expect(container.textContent).not.toMatch(/100\s*%/);
     expect(container.textContent).not.toMatch(/tuyệt đối an toàn|hoàn toàn an toàn/i);

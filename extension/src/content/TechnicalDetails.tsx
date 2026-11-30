@@ -13,7 +13,7 @@ export default function TechnicalDetails({ codes }: { codes: string[] }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="-ml-2 inline-flex min-h-touch items-center rounded-btn px-2 text-xs font-medium text-slate-500 underline-offset-2 hover:text-slate-700 hover:underline"
+        className="-ml-2 inline-flex min-h-touch items-center rounded-btn px-2 text-xs font-medium text-slate-500 underline-offset-2 hover:text-ink-muted hover:underline"
       >
         Chi tiết kỹ thuật
       </button>
