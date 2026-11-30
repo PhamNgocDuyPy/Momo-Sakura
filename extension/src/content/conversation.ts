@@ -16,7 +16,14 @@ import {
 export const MAX_MESSAGES = 15;
 /** Minimum score for a candidate to count as the conversation panel. */
 export const PANEL_THRESHOLD = 30;
-const MIN_MESSAGE_BLOCKS = 3;
+/**
+ * Fewest message blocks for a panel. A role=log / aria-live region is a strong signal on its own, so one
+ * message is enough: a stranger's scam often opens with just one or two messages (found by the real-Chrome
+ * E2E run, where the T01 chat fell back to whole-page text). A plain scroller still needs three, so two
+ * stray paragraphs in some scrolling box are not mistaken for a chat.
+ */
+export const MIN_MESSAGE_BLOCKS_LOG = 1;
+export const MIN_MESSAGE_BLOCKS = 3;
 const MAX_MESSAGE_BLOCK_CHARS = 500;
 const MIN_SHORT_RATIO = 0.6;
 const MAX_SCAN_ELEMENTS = 20000;
@@ -139,7 +146,8 @@ function scoreCandidate(el: Element, doc: Document, vp: Viewport, options: Panel
   if (!visibleRect) return null;
   const messages = extractPanelMessages(el, doc, options);
   const short = messages.filter((m) => m.length <= MAX_MESSAGE_BLOCK_CHARS).length;
-  if (messages.length < MIN_MESSAGE_BLOCKS || short / messages.length < MIN_SHORT_RATIO) return null;
+  const minBlocks = isLogLike(el) ? MIN_MESSAGE_BLOCKS_LOG : MIN_MESSAGE_BLOCKS;
+  if (messages.length < minBlocks || short / messages.length < MIN_SHORT_RATIO) return null;
 
   const vpArea = Math.max(vp.width * vp.height, 1);
   let score = (visibleRect.width * visibleRect.height * 30) / vpArea;
