@@ -91,6 +91,17 @@ describe("findConversationPanel", () => {
     expect(findConversationPanel(document, VP, opts)).toBeNull();
   });
 
+  it("accepts a role=log chat with only two messages and a date separator (a stranger's first contact)", () => {
+    document.body.innerHTML = `<div id="log" role="log" aria-live="polite" style="overflow-y:auto" data-rect="400,60,1000,640">
+      <div data-rect="600,70,800,90">Hôm nay</div>
+      <div data-rect="410,100,900,160">Chào anh/chị, tôi là cán bộ điều tra, cần làm việc với anh/chị ngay.</div>
+      <div data-rect="410,170,900,260">Đây là Công an quận 1, chuyển 50tr vào stk 1903777888999 TCB để xác minh</div>
+    </div>`;
+    scrollable(document.getElementById("log"));
+    const panel = findConversationPanel(document, VP, opts);
+    expect(panel?.id).toBe("log");
+    expect(extractPanelMessages(panel!, document, opts)).toHaveLength(2);
+  });
   it("ignores a scroller outside the viewport", () => {
     mountChat();
     document.getElementById("panel")?.setAttribute("data-rect", "300,5000,1000,5600");

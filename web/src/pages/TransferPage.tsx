@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import CalmShield from "../components/guardian/CalmShield";
 import ContextElicitation from "../components/guardian/ContextElicitation";
 import CooldownGate from "../components/guardian/CooldownGate";
+import { PauseVerifyButton, SOFT_TRANSFER_LABEL_VI } from "../components/guardian/TierActions";
 import DecisionTrace from "../components/guardian/DecisionTrace";
 import ResultCard from "../components/guardian/ResultCard";
 import BankHandoff from "../components/transfer/BankHandoff";
@@ -12,6 +13,10 @@ import TransferForm, {
   type TransferFormValues,
 } from "../components/transfer/TransferForm";
 import TwoStepConfirm from "../components/transfer/TwoStepConfirm";
+import BackLink from "../components/ui/BackLink";
+import Button from "../components/ui/Button";
+import Skeleton from "../components/ui/Skeleton";
+import { ErrorState } from "../components/ui/StateMessage";
 import { formatVnd } from "../lib/amount";
 import { ApiError, api } from "../services/api";
 import { useGuardianOptional } from "../state/guardianStore";
@@ -81,12 +86,17 @@ export default function TransferPage() {
   const [response, setResponse] = useState<CheckResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   const [showUnblock, setShowUnblock] = useState(false);
   const [calmDismissed, setCalmDismissed] = useState(false);
 
   const amount = parsedAmount(values);
   const { sourceIntegrity, confirmationToken } = resolveIntegrity(routeState, values);
 
+  const clearError = (): void => {
+    setError(null);
+    setRetry(null);
+  };
   const receive = (res: CheckResponse): void => {
     setResponse(res);
     setPhase("result");
@@ -96,7 +106,7 @@ export default function TransferPage() {
   const runCheck = async (): Promise<void> => {
     if (amount === null) return;
     setBusy(true);
-    setError(null);
+    clearError();
     try {
       receive(
         await api.flowACheck({
@@ -120,11 +130,12 @@ export default function TransferPage() {
   const chooseContext = async (choice: ContextChoice): Promise<void> => {
     if (response === null) return;
     setBusy(true);
-    setError(null);
+    clearError();
     try {
       receive(await api.context({ verdict_id: response.verdict_id, context: choice }));
     } catch (e) {
       setError(errorText(e));
+      setRetry(() => () => void chooseContext(choice));
     } finally {
       setBusy(false);
     }
@@ -133,7 +144,7 @@ export default function TransferPage() {
   const commit = async (answeredQuestions: number): Promise<void> => {
     if (response === null) return;
     setBusy(true);
-    setError(null);
+    clearError();
     try {
       await api.transferCommit({
         verdict_id: response.verdict_id,
@@ -143,6 +154,7 @@ export default function TransferPage() {
       setPhase("sent");
     } catch (e) {
       setError(errorText(e));
+      setRetry(() => () => void commit(answeredQuestions));
     } finally {
       setBusy(false);
     }
@@ -162,15 +174,26 @@ export default function TransferPage() {
   };
 
   const tier = response?.verdict.decision_tier;
-
+  const handoff = response ? (
+    <BankHandoff
+      verdictId={response.verdict_id}
+      tier={response.verdict.decision_tier}
+      handoffAllowed={response.ui_hints.handoff_allowed}
+      bankBin={values.bankBin}
+      accountNumber={values.accountNumber}
+      amountVnd={amount}
+      memo={values.memo}
+    />
+  ) : null;
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Chuyển tiền</h1>
-
+    <main className="space-y-4 px-4 pb-28 pt-4 md:mx-auto md:max-w-xl md:pt-8">
+      <header className="flex items-center gap-2">
+        <BackLink />
+        <h1 className="text-2xl font-bold">Chuyển tiền</h1>
+      </header>
       {phase === "form" && (
         <TransferForm values={values} onChange={setValues} onSubmit={() => setPhase("confirm")} />
       )}
-
       {phase === "confirm" && amount !== null && (
         <TwoStepConfirm
           bankBin={values.bankBin}
@@ -182,7 +205,12 @@ export default function TransferPage() {
           onBack={() => setPhase("form")}
         />
       )}
-
+      {busy && (
+        <div role="status" aria-label="Guardian đang kiểm tra" data-testid="transfer-loading" className="space-y-2">
+          <p className="text-sm font-medium text-ink-muted">Guardian đang kiểm tra giao dịch…</p>
+          <Skeleton className="h-16 w-full rounded-card" />
+        </div>
+      )}
       {phase === "result" && response !== null && (
         <>
           <CalmShield
@@ -191,47 +219,26 @@ export default function TransferPage() {
             onContinue={() => setCalmDismissed(true)}
             dismissed={calmDismissed}
           >
-          <ResultCard response={response}>
-            {tier === "ALLOW" && response.ui_hints.show_transfer_now && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void commit(0)}
-                className="rounded-lg bg-pink-600 px-4 py-2 text-white disabled:bg-gray-300"
-              >
-                Chuyển ngay
-              </button>
-            )}
-            {tier === "SOFT_FRICTION" && (
-              <button
-                type="button"
-                onClick={askGuardian}
-                className="rounded-lg border border-amber-600 px-4 py-2 text-amber-800"
-              >
-                Kiểm tra cùng Guardian
-              </button>
-            )}
-            {tier === "HARD_HOLD" && response.verdict.allow_fast_unblock && (
-              <button
-                type="button"
-                onClick={() => setShowUnblock(true)}
-                className="rounded-lg border border-red-600 px-4 py-2 text-red-800"
-              >
-                Mở chặn nhanh
-              </button>
-            )}
-          </ResultCard>
+            <ResultCard response={response}>
+              {tier === "ALLOW" && response.ui_hints.show_transfer_now && (
+                <Button block disabled={busy} onClick={() => void commit(0)}>
+                  Chuyển ngay
+                </Button>
+              )}
+              {tier !== "ALLOW" && <PauseVerifyButton />}
+              {tier === "SOFT_FRICTION" && (
+                <Button variant="secondary" block onClick={askGuardian}>
+                  Kiểm tra cùng Guardian
+                </Button>
+              )}
+              {tier === "HARD_HOLD" && response.verdict.allow_fast_unblock && (
+                <Button variant="danger" block onClick={() => setShowUnblock(true)}>
+                  Mở chặn nhanh
+                </Button>
+              )}
+            </ResultCard>
           </CalmShield>
-          <BankHandoff
-            verdictId={response.verdict_id}
-            tier={response.verdict.decision_tier}
-            handoffAllowed={response.ui_hints.handoff_allowed}
-            bankBin={values.bankBin}
-            accountNumber={values.accountNumber}
-            amountVnd={amount}
-            memo={values.memo}
-          />
-
+          {tier !== "SOFT_FRICTION" && handoff}
           {response.ui_hints.show_context_elicitation && (
             <ContextElicitation
               disabled={busy}
@@ -239,17 +246,17 @@ export default function TransferPage() {
               onInviteChatImage={askGuardian}
             />
           )}
-
           {tier === "SOFT_FRICTION" && (
             <CooldownGate
               key={response.verdict_id}
               coolingOffSeconds={response.verdict.cooling_off_seconds}
               questions={response.verdict.system2_check_questions}
               busy={busy}
+              continueLabel={SOFT_TRANSFER_LABEL_VI}
+              continueVariant="secondary"
               onContinue={(n) => void commit(n)}
             />
           )}
-
           {showUnblock && tier === "HARD_HOLD" && (
             <FastUnblockDialog
               verdictId={response.verdict_id}
@@ -260,22 +267,16 @@ export default function TransferPage() {
               }}
             />
           )}
-
           <DecisionTrace response={response} />
         </>
       )}
-
       {phase === "sent" && amount !== null && (
-        <p role="status" className="rounded-xl bg-green-50 p-4 text-sm text-green-800">
+        <p role="status" className="rounded-card border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800">
           Đã mô phỏng chuyển {formatVnd(amount)}. Đây là dữ liệu mô phỏng, không có tiền thật được chuyển.
         </p>
       )}
-
-      {error !== null && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {phase === "sent" && tier === "SOFT_FRICTION" && handoff}
+      {error !== null && <ErrorState message={error} {...(retry ? { onRetry: retry } : {})} />}
     </main>
   );
 }

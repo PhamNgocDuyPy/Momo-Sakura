@@ -63,6 +63,8 @@ def compute_ui_hints(
     )
     missing = missing_fields(prefill)
     not_hard = tier != DecisionTier.HARD_HOLD
+    # A held transfer always offers a way to reach someone: hotline and Trusted_Contact (call or text).
+    reach_out = calm_shield or not not_hard
     return UiHints(
         calm_shield=calm_shield,
         show_context_elicitation=RC_COLD_START_NEEDS_CONTEXT in reason_codes,
@@ -70,6 +72,6 @@ def compute_ui_hints(
         show_transfer_now=not_hard and prefill is not None and not missing,
         handoff_allowed=not_hard,
         missing_fields=missing,
-        trusted_contacts=list(trusted_contacts) if calm_shield else [],
-        hotline=hotline if calm_shield else None,
+        trusted_contacts=list(trusted_contacts) if reach_out else [],
+        hotline=hotline if reach_out else None,
     )

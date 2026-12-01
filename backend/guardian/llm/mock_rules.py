@@ -1,4 +1,4 @@
-"""Pure, deterministic rules behind MockLLM (design.md, LLM_Client).
+﻿"""Pure, deterministic rules behind MockLLM (design.md, LLM_Client).
 
 Everything here is a pure function of its text input: no randomness, no clock, no I/O.
 All matching happens on the folded text (NFC -> lower -> no diacritics, ``đ -> d``). Folding
@@ -228,9 +228,15 @@ _LISTING_RE = _kw(r"ban|thanh ly|pass lai")
 _DEPOSIT_RE = _kw(r"coc")
 
 
+def _has_sale_intent(nfc: str, folded: str) -> bool:
+    """Sale wording. "bạn" (you) folds to "ban", so it is masked before matching."""
+    masked = re.sub(r"(?<!\w)bạn(?!\w)", " ", nfc.lower())
+    return bool(_LISTING_RE.search(_fold_chars(masked).lower()))
+
+
 def _build_listing(nfc: str, folded: str, mode: ContentMode, cues: list[Cue]) -> Listing | None:
     amounts = find_amounts(nfc)
-    if not (mode == ContentMode.SHOP or (_LISTING_RE.search(folded) and amounts)):
+    if not (mode == ContentMode.SHOP or (_has_sale_intent(nfc, folded) and amounts)):
         return None
     product_key: str | None = None
     category = ProductCategory.OTHER

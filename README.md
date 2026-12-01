@@ -85,7 +85,7 @@ backend/            FastAPI + Python
     features/       Tính năng F2–F7 (danh bạ, chia bill, chi tiêu, hóa đơn, giá, khuyến mãi)
     providers/      Sandbox provider và đồng hồ
     schemas/        Pydantic (extra="forbid")
-    stores/         Risk_Memory, audit, ledger, shield stats
+    stores/         Risk_Memory, audit, ledger, shield stats (SQLite tùy chọn qua STORE_DB_PATH)
     reason_codes.py Registry duy nhất cho mọi mã RC_*
   eval/             Eval harness pass^k
   tests/            unit, property (Hypothesis), scenarios, docs
@@ -122,7 +122,8 @@ npm run build
 Chạy trong hai cửa sổ riêng:
 
 ```powershell
-# Cửa sổ 1 – backend. Chạy từ trong thư mục backend/, một tiến trình (store nằm trong bộ nhớ)
+# Cửa sổ 1 – backend. Chạy từ trong thư mục backend/, một tiến trình. Với STORE_DB_PATH (có sẵn trong .env.example),
+# bộ đếm Lá chắn, Risk_Memory và sổ 24 giờ lưu ở var/guardian.db nên khởi động lại không mất.
 cd backend
 .\.venv\Scripts\Activate.ps1
 uvicorn guardian.main:app --port 8000
@@ -132,7 +133,16 @@ cd web
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Kiểm tra backend: `GET http://localhost:8000/api/health`.
+Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Giao diện co giãn: một cột trên điện thoại, hai cột trên tablet và desktop, popup thành hộp thoại giữa màn hình. Kiểm tra backend: `GET http://localhost:8000/api/health`.
+
+OCR chạy offline: `npm install`/`npm run build` tự chép worker và core của tesseract vào `web/public/tesseract` (`scripts/copy-ocr-assets.mjs`); dữ liệu tiếng Việt `web/public/tessdata/vie.traineddata.gz` có sẵn trong repo.
+
+Ảnh chụp màn hình UI để rà soát: `cd web; node scripts/screenshots.mjs` và `cd extension; node scripts/screenshots.mjs` (cần Chrome cài sẵn; ảnh ghi vào `web/screenshots`, `extension/screenshots`, không commit).
+
+**Kiro không hỏi trước khi chạy lệnh (tùy chọn):** chép file quyền mẫu vào cấu hình người dùng:
+```powershell
+Copy-Item .kiro\permissions.example.yaml $HOME\.kiro\settings\permissions.yaml
+```
 
 Không commit `.env`. Khi thêm biến cấu hình, cập nhật `.env.example`.
 
@@ -140,12 +150,12 @@ Không commit `.env`. Khi thêm biến cấu hình, cập nhật `.env.example`.
 
 1. **Dashboard:** chi tiêu theo danh mục, ngân sách, hóa đơn, cảnh báo F7, thẻ "Lá chắn".
 2. **Bong bóng Guardian → "Dán & kiểm tra":** sao chép tin nhắn rồi chạm một lần.
-   - Tin giả công an (T01) → thẻ đỏ HARD_HOLD, Calm Shield.
+   - Tin giả công an (T01) → thẻ đỏ HARD_HOLD, Calm Shield, nút gọi tổng đài / người thân và "Nhắn cho Mẹ gọi lại cho bạn" (tin nhắn soạn sẵn, không kèm nội dung tin lừa).
    - "Chuyển gấp cho em 100k đi chị, em vừa mới đổi tài khoản…" → thẻ vàng, câu hỏi "gọi lại qua số cũ", chờ 30 giây.
    - "ck t 2 lít vào stk … VCB nha, tiền cơm" → "Chuyển ngay" mở form điền sẵn rồi qua Flow A.
 3. **Màn chuyển tiền:** chuyển cho tài khoản mule → HARD_HOLD dưới 200 ms kèm "Mở chặn nhanh"; ba lần 9,8 triệu → cảnh báo chia nhỏ; người nhận mới → 4 nút hỏi ngữ cảnh.
 4. **Ô lệnh:** "chuyển 200k cho Lan" → hỏi chọn Lan nào; "tháng này cà phê hết bao nhiêu?" → câu trả lời + biểu đồ.
-5. **Trang `/demo`:** chạy từng kịch bản hoặc "Chạy tất cả" (không tính vào thẻ Lá chắn).
+5. **Trang `/demo`:** chạy từng kịch bản hoặc "Chạy tất cả" (không tính vào thẻ Lá chắn). Ô "Kịch bản demo" trên dashboard mặc định ẩn để app giống sản phẩm thật; mở `/?demo=1` (hoặc vào `/demo`) để hiện, `/?demo=0` để ẩn.
 6. **Tiện ích Chrome trên `/demo-chat.html`:** chạm bong bóng → lớp quét phủ lên khung chat; bật "Tự động bảo vệ" rồi bấm "Mô phỏng tin nhắn mới".
 
 ## Tiện ích Chrome
@@ -155,6 +165,8 @@ Thư mục `extension/` (Manifest V3) đưa bong bóng Guardian lên Zalo Web, M
 - **Chạm bong bóng khi không bôi đen:** đọc khung hội thoại đang mở (tối đa 15 tin gần nhất, bỏ thanh bên, menu, ô nhập) và cho xem lại "Guardian đã đọc N tin nhắn".
 - **Bôi đen rồi chạm / chuột phải / Alt+G:** kiểm tra đúng đoạn đã chọn.
 - **Tự động bảo vệ** (mặc định tắt, bật theo từng tên miền): chấm điểm tin nhắn mới ngay trong trình duyệt, gắn nhãn "Guardian: nên kiểm tra"; chỉ khi chạm nhãn nội dung mới được gửi đi.
+- **Quét màn hình (Alt+Shift+G hoặc menu chuột phải "Quét ảnh màn hình bằng MoMo Guardian", hoặc bấm biểu tượng tiện ích):** chụp tab đang xem, OCR tiếng Việt và đọc mã QR ngay trong tiện ích (offscreen document, tesseract.js + jsQR), chỉ gửi văn bản đã trích ra. Quyền `<all_urls>` là tùy chọn, chỉ xin khi người dùng bật.
+- **Kết quả:** SOFT/HARD có nút chính "Tôi sẽ xác minh trước" trên thanh thao tác cố định; mã lý do (RC_…) nằm trong "Chi tiết kỹ thuật".
 - Gọi backend từ service worker; session id và địa chỉ backend lưu trong `chrome.storage.local`.
 
 Cài: `cd extension; npm install; npm run build`, rồi `chrome://extensions` → bật Developer mode → **Load unpacked** → chọn `extension/dist`. Chạy backend và web, mở http://localhost:5173/demo-chat.html. Chi tiết: [extension/README.md](extension/README.md).
@@ -198,14 +210,18 @@ cd backend; .venv\Scripts\python.exe -m pytest -q
 cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 5 --k 3   # ghi eval_report.md
 cd web; npx vitest --run; npx tsc --noEmit
 cd extension; npx vitest --run; npx tsc --noEmit
+cd web; npm run e2e    # E2E: backend thật + bản build + Chrome thật, cần cổng 8000 trống
 ```
 
 | Bộ test | Kết quả gần nhất |
 |---|---|
-| Backend (unit, property Hypothesis, scenario, docs) | 634 pass |
-| Web (vitest) | 113 pass, `tsc` sạch |
-| Tiện ích Chrome (vitest) | 118 pass, `tsc` sạch, build OK |
+| Backend (unit, property Hypothesis, scenario, docs) | 642 pass |
+| Web (vitest) | 148 pass, `tsc` sạch, build OK |
+| Tiện ích Chrome (vitest) | 167 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
+| **E2E** (15 hành trình: dán một chạm, OCR ảnh, QR, Flow A, lệnh, lưu bền qua khởi động lại, responsive, bàn phím, tiện ích nạp thật) | **15/15 đạt** |
+
+Chi tiết từng bước E2E, yêu cầu chạy và các lỗi E2E đã bắt: [docs/TESTING.md](docs/TESTING.md). Đánh giá mức sẵn sàng so với định hướng "trợ lý thanh toán AI": [docs/READINESS.md](docs/READINESS.md).
 
 > **Ranh giới bằng chứng:** pass^3 = 100% với MockLLM chỉ chứng minh Control Plane chạy đúng. Độ ổn định của LLM thật phải đo lại với provider thật. Mọi số latency/chi phí trong spec PDF là mô phỏng trước triển khai.
 
@@ -216,11 +232,12 @@ Với provider thật, đặt `GUARDIAN_DEBUG=true` để chạy được T22 v�
 | Thành phần | Trạng thái |
 |---|---|
 | VietQR EMVCo + CRC-16 + fallback UTF-8 | Thật |
-| OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật |
+| OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật (E2E chạy trong Chrome, không gọi mạng) |
 | Che PII, prefilter injection, kiểm tra URL heuristic | Thật |
 | CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định, Anthropic / OpenAI-compatible qua `.env`, Bedrock stub) |
-| Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu | Thật |
-| Tiện ích Chrome | Thật |
+| Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu, báo người thân qua `sms:` | Thật |
+| Lưu bền bộ đếm, Risk_Memory, sổ 24 giờ (SQLite) | Thật |
+| Tiện ích Chrome | Thật (E2E nạp `extension/dist` vào Chromium, chạy trên trang chat demo) |
 | NAPAS name inquiry, SIMO, GNN mule, fan-in | Sandbox (`fixtures/risk_sandbox.json`) |
 | Lịch sử ví, danh bạ, hóa đơn, gói định kỳ | Sandbox (`fixtures/wallet_sandbox.json`) |
 | Flow A trên giao dịch MoMo thật | Không; chạy trên màn chuyển tiền mô phỏng |
@@ -242,14 +259,21 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 ## Giới hạn và lộ trình
 
 - **Điện thoại:** web không đọc được màn hình app khác. Trải nghiệm đích là app Android có bong bóng nổi (`SYSTEM_ALERT_WINDOW`), chạm vào thì chụp màn hình (MediaProjection) và OCR; iOS dùng Share Extension. Không dùng Accessibility Service.
-- **Tiện ích trên site thật:** cách nhận diện khung chat mới kiểm trên trang chat giả và test tự động, chưa xác minh trên Zalo/Messenger thật.
+- **Tiện ích trên site thật:** cách nhận diện khung chat đã kiểm trong Chromium thật trên trang chat giả, chưa xác minh trên Zalo/Messenger thật (cần tài khoản thật).
+- **Trợ lý AI:** Planner và Quarantined LLM đã đủ lớp bảo vệ nhưng đang chạy MockLLM; ô lệnh là một lượt, chưa hội thoại nhiều lượt. Xem [docs/READINESS.md](docs/READINESS.md).
 - **LLM:** cần một provider thật chạy được; MockLLM chỉ là luật từ khóa.
 - **OCR:** tesseract là OCR đa năng; bước tiếp theo là OCR tiếng Việt chuyên dụng chạy CPU trong hạ tầng tại Việt Nam làm dự phòng khi độ tin cậy thấp.
 - **Dữ liệu rủi ro:** cần tích hợp SIMO/GNN/NAPAS nội bộ thay cho sandbox.
+- **Lưu trữ:** SQLite một tiến trình, chưa có đăng nhập; session là mã ngẫu nhiên lưu trên trình duyệt. Khóa tài khoản trong DB lưu dạng HMAC. Verdict và xác nhận tên vẫn chỉ trong bộ nhớ vì sống vài phút.
+- **Báo người thân:** dùng liên kết `sms:`/`tel:` của điện thoại, Guardian không tự gửi tin; trên máy tính không có app nhắn tin thì liên kết không mở được.
 
 ## Tài liệu
 
 - [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md) – luồng, đầu vào/đầu ra người dùng, thuật ngữ, toàn bộ mã RC_*, lộ trình mobile.
+- [docs/FEATURES.md](docs/FEATURES.md) – từng chức năng: người dùng làm gì, nhận lại gì, code ở đâu.
+- [docs/READINESS.md](docs/READINESS.md) – đánh giá mức sẵn sàng so với định hướng, việc cần làm để thành trợ lý AI thật.
+- [docs/TESTING.md](docs/TESTING.md) – các tầng kiểm thử, 15 hành trình E2E, lỗi E2E đã bắt.
+- [docs/BRAND.md](docs/BRAND.md) – bộ nhận diện: màu, chữ, thứ bậc nút, chuyển động. Token dùng chung ở `design/tokens.ts`.
 - [.kiro/specs/momo-guardian-web/](.kiro/specs/momo-guardian-web/) – requirements, design, tasks.
 - [PLAN.md](PLAN.md) – kế hoạch triển khai ban đầu.
 - [CLAUDE.md](CLAUDE.md) – hướng dẫn và bất biến cho AI agent.

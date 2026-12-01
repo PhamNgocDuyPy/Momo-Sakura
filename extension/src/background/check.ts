@@ -1,6 +1,6 @@
 import { readNdjson } from "../shared/ndjson";
 import { getSettings } from "../shared/settings";
-import type { BackgroundMessage, CheckRequestMessage, FlowBCheckRequest } from "../shared/types";
+import type { BackgroundMessage, CheckOrigin, CheckRequestMessage, FlowBCheckRequest } from "../shared/types";
 import { CHECK_PORT_NAME } from "../shared/types";
 
 /** Max wait for the first NDJSON line (stage2) after the request is sent. */
@@ -17,6 +17,14 @@ export const msgNetwork = (backendUrl: string): string =>
 export const msgHttp = (status: number): string => `MoMo Guardian gặp lỗi (mã ${status}). Vui lòng thử lại.`;
 
 export type Post = (message: BackgroundMessage) => void;
+/** Max length the backend accepts for `qr_payload`. */
+export const MAX_QR_CHARS = 512;
+/** What the service worker sends to Flow B. Content scripts can only ask for the two extension origins. */
+export interface CheckInput {
+  origin: CheckOrigin;
+  text?: string;
+  qr_payload?: string;
+}
 
 function isCheckRequest(m: unknown): m is CheckRequestMessage {
   if (typeof m !== "object" || m === null) return false;
@@ -46,9 +54,10 @@ async function errorFromResponse(res: Response): Promise<string> {
  * Never posts a verdict on failure: every failure path ends in a single `error` message.
  * `signal` lets the caller (port disconnect) cancel silently.
  */
-export async function runCheck(request: CheckRequestMessage, post: Post, signal?: AbortSignal): Promise<void> {
-  const text = request.text.slice(-MAX_TEXT_CHARS);
-  if (!text.trim()) {
+export async function runCheck(request: CheckInput, post: Post, signal?: AbortSignal): Promise<void> {
+  const text = request.text?.slice(-MAX_TEXT_CHARS);
+  const qr = request.qr_payload?.slice(0, MAX_QR_CHARS);
+  if (!text?.trim() && !qr?.trim()) {
     post({ type: "error", message_vi: MSG_BAD_REQUEST });
     return;
   }
@@ -69,7 +78,11 @@ export async function runCheck(request: CheckRequestMessage, post: Post, signal?
     const settings = await getSettings();
     backendUrl = settings.backendUrl;
     const body: FlowBCheckRequest = {
-      content: { origin: request.origin, text },
+      content: {
+        origin: request.origin,
+        ...(text?.trim() ? { text } : {}),
+        ...(qr?.trim() ? { qr_payload: qr } : {}),
+      },
       mode: "GENERAL",
       explicit_consent_flag: false,
     };

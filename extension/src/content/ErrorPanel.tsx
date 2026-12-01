@@ -1,3 +1,5 @@
+import ActionBar from "./ActionBar";
+
 interface Props {
   message: string;
   onRetry?: () => void;
@@ -10,35 +12,33 @@ export default function ErrorPanel({ message, onRetry, onClose }: Props) {
     <section
       role="alert"
       data-testid="error-panel"
-      className="rounded-xl border-2 border-slate-300 bg-slate-50 p-4"
+      className="rounded-card border-2 border-slate-300 bg-canvas p-4"
     >
-      <h2 className="text-base font-bold text-slate-900">Chưa kiểm tra được</h2>
-      <p data-testid="error-message" className="mt-2 text-sm text-slate-700">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-600 text-lg font-bold text-white"
+        >
+          ?
+        </span>
+        <h2 className="text-lg font-bold leading-snug text-ink">Chưa kiểm tra được</h2>
+      </div>
+      <p data-testid="error-message" className="mt-3 text-base text-ink">
         {message}
       </p>
-      <p className="mt-2 text-xs text-slate-500">
-        Chưa có kết luận nào về tin nhắn này. Đừng chuyển tiền nếu bạn còn nghi ngờ.
+      <p className="mt-3 text-xs text-ink-muted">
+        Chưa có kết luận nào về nội dung này. Đừng chuyển tiền nếu bạn còn nghi ngờ.
       </p>
-      <div className="mt-3 flex gap-2">
+      <ActionBar>
         {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            data-testid="error-retry"
-            className="flex-1 rounded-xl bg-pink-600 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-700"
-          >
+          <button type="button" onClick={onRetry} data-testid="error-retry" className="g-btn-primary">
             Thử lại
           </button>
         )}
-        <button
-          type="button"
-          onClick={onClose}
-          data-testid="error-close"
-          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" onClick={onClose} data-testid="error-close" className="g-btn-secondary">
           Đóng
         </button>
-      </div>
+      </ActionBar>
     </section>
   );
 }

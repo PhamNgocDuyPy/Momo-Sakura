@@ -10,7 +10,7 @@ export default function System2Questions({ questions, answered, onAnswer }: Prop
   return (
     <ul className="space-y-2" aria-label="Câu hỏi kiểm tra">
       {questions.map((q, i) => (
-        <li key={q} className="rounded-lg bg-white p-3 text-sm">
+        <li key={q} className="rounded-card border border-line bg-white p-3 text-sm">
           <p>{q}</p>
           <div className="mt-2 flex gap-2">
             {["Rồi", "Chưa"].map((label) => (
@@ -20,7 +20,7 @@ export default function System2Questions({ questions, answered, onAnswer }: Prop
                 aria-label={`${label} - câu ${i + 1}`}
                 aria-pressed={answered[i] === true}
                 onClick={() => onAnswer(i)}
-                className="rounded-md border border-gray-300 px-3 py-1 text-xs"
+                className={`min-h-tap min-w-tap rounded-btn border px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2 ${answered[i] === true ? "border-momo bg-momo-tint text-momo" : "border-slate-300 text-ink-muted"}`}
               >
                 {label}
               </button>

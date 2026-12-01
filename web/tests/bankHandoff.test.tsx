@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+﻿import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("qrcode", () => ({
@@ -61,18 +61,15 @@ describe("BankHandoff", () => {
     expect(screen.queryByTestId("bank-handoff-deeplink")).toBeNull();
   });
 
-  it("is disabled for HARD_HOLD and never calls the API", () => {
+  it("hides the button for HARD_HOLD and never calls the API", () => {
     renderHandoff({ tier: "HARD_HOLD", handoffAllowed: false });
-    const btn = screen.getByTestId("bank-handoff-button");
-    expect(btn).toBeDisabled();
-    fireEvent.click(btn);
+    expect(screen.queryByTestId("bank-handoff-button")).toBeNull();
     expect(encode).not.toHaveBeenCalled();
-    expect(screen.getByTestId("bank-handoff-blocked")).toBeInTheDocument();
+    expect(screen.getByTestId("bank-handoff-blocked")).toHaveTextContent("Guardian đang tạm giữ nên không xuất mã QR");
   });
-
-  it("is disabled when handoff_allowed is false", () => {
+  it("renders nothing when handoff_allowed is false", () => {
     renderHandoff({ handoffAllowed: false });
-    expect(screen.getByTestId("bank-handoff-button")).toBeDisabled();
+    expect(screen.queryByTestId("bank-handoff-button")).toBeNull();
   });
 
   it("shows Vietnamese text for 403 and 409", async () => {

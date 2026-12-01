@@ -1,4 +1,5 @@
 import type { ContextChoice } from "../../types/api";
+import Button from "../ui/Button";
 
 const CHOICES: { value: ContextChoice; label: string }[] = [
   { value: "IN_STORE", label: "Mua tại cửa hàng" },
@@ -16,30 +17,19 @@ interface Props {
 
 export default function ContextElicitation({ onChoose, disabled = false, onInviteChatImage }: Props) {
   return (
-    <section aria-label="Bối cảnh giao dịch" className="rounded-xl border border-gray-200 bg-white p-3">
-      <p className="text-sm font-medium">Bạn chuyển tiền này vì lý do gì?</p>
+    <section aria-label="Bối cảnh giao dịch" className="rounded-card border border-line bg-white p-4">
+      <p className="text-base font-semibold">Bạn chuyển tiền này vì lý do gì?</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {CHOICES.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onChoose(c.value)}
-            className="rounded-lg border border-gray-300 px-2 py-2 text-sm disabled:opacity-50"
-          >
+          <Button key={c.value} variant="secondary" size="sm" disabled={disabled} onClick={() => onChoose(c.value)}>
             {c.label}
-          </button>
+          </Button>
         ))}
       </div>
       {onInviteChatImage && (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onInviteChatImage}
-          className="mt-2 w-full rounded-lg border border-pink-300 px-2 py-2 text-sm text-pink-700 disabled:opacity-50"
-        >
+        <Button variant="ghost" size="sm" block disabled={disabled} onClick={onInviteChatImage} className="mt-2 text-momo">
           Chia sẻ ảnh chụp đoạn chat để Guardian xem giúp
-        </button>
+        </Button>
       )}
     </section>
   );

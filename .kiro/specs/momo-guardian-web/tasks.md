@@ -94,7 +94,7 @@ Quy ước chung cho mọi task:
 - [x] 4. Dashboard, bong bóng Guardian và khung popup quét (web)
   - [x] 4.1 Dựng service, type và store nền của web
     - `src/types/api.ts` khớp `schemas/api_models.py` của design (CheckResponse, UiHints, Signals, các request/response).
-    - `src/services/session.ts` (`crypto.randomUUID()` trong sessionStorage), `src/services/api.ts` (fetch có type, header `X-Guardian-Session`, timeout 10 s).
+    - `src/services/session.ts` (`crypto.randomUUID()` trong localStorage, đổi từ sessionStorage ở task 33.2), `src/services/api.ts` (fetch có type, header `X-Guardian-Session`, timeout 10 s).
     - `src/lib/amount.ts` mirror `parse_amount`/`format_vnd`.
     - `src/state/guardianStore.tsx`: context + useReducer cho trạng thái popup (open, mode, status, linked transaction), verdict gần nhất, `shieldStats` (tăng đồng bộ khi nhận verdict, bỏ qua verdict `from_demo`).
     - _Requirements: 1.7, 1.8, 16.9_
@@ -540,8 +540,9 @@ Quy ước chung cho mọi task:
   - [x] 23.6 Test và build tiện ích
     - vitest cho `capture.ts`, `ndjson.ts`, settings, ResultPanel (không có "100% an toàn", chỉ text từ verdict), lỗi backend; `npm run build` thành công; README hướng dẫn "Load unpacked".
     - _Requirements: 35.3, 35.4, 35.6, 35.9_
-  - [ ]* 23.7 Quét ảnh chụp màn hình
-    - `chrome.tabs.captureVisibleTab` + OCR tesseract.js đóng gói cục bộ, gửi với origin OCR.
+  - [x] 23.7 Quét ảnh chụp màn hình
+    - `chrome.tabs.captureVisibleTab` + OCR tesseract.js và jsQR đóng gói cục bộ (offscreen document), QR → origin QR_IMAGE, chữ → origin OCR (qua R2); tiến trình, xem lại văn bản đã đọc, lỗi tiếng Việt; test.
+    - _Requirements: 39.1, 39.2, 39.3, 39.4_
 
 - [x] 24. Checkpoint – tiện ích Chrome
   - Chạy toàn bộ test backend, web, extension và eval; build extension.
@@ -577,6 +578,49 @@ Quy ước chung cho mọi task:
     - Bảng cho từng điểm vào (web, tiện ích, chia sẻ, QR, ảnh) và từng tính năng F1–F7, Flow A, Flow B: đầu vào, đầu ra người dùng thấy, hành động tiếp theo, dữ liệu rời thiết bị; test tài liệu.
     - _Requirements: 38.5_
 
+- [x] 29. Rà soát và hoàn thiện UI/UX
+  - [x] 29.1 Web: bộ token giao diện, khả năng truy cập, trạng thái tải/rỗng/lỗi, bố cục 360–430 px, kiểm tra bằng ảnh chụp giao diện thật
+    - _Requirements: 40.1, 40.2, 40.3_
+  - [x] 29.2 Web: đóng gói dữ liệu OCR tiếng Việt trong `web/public/tessdata`
+    - _Requirements: 40.4_
+  - [x] 29.3 Tiện ích: đồng bộ giao diện với web, kiểm tra bằng ảnh chụp
+    - _Requirements: 40.1_
+
+- [x] 30. Sửa lỗi phát hiện qua ảnh chụp giao diện
+  - [x] 30.1 Backend: F4 kiểm tra giá chỉ chạy ở mode SHOP hoặc khi nội dung là bài rao bán (có loại sản phẩm, playbook NONE_DETECTED hoặc C2C); T01 không được có `RC_NO_REFERENCE_PRICE` và `extensions.listing`
+    - _Requirements: 23.1, 16.4_
+  - [x] 30.2 Web: thứ bậc hành động theo tier (SOFT/HARD: "Tạm dừng & xác minh" là chính, "Chuyển ngay" phụ và chỉ mở sau cooldown; handoff ngân hàng chỉ ở ALLOW); dashboard chỉ hiện kỳ hóa đơn gần nhất mỗi nhà cung cấp; sửa nhãn thẻ Lá chắn
+    - _Requirements: 20.5, 27.3, 40.1_
+  - [x] 30.3 Tiện ích: ẩn mã RC_* sau "Chi tiết kỹ thuật", nút hành động luôn nhìn thấy khi thẻ dài
+    - _Requirements: 35.6, 40.1_
+
+- [x] 31. Bộ nhận diện MoMo Guardian và rút gọn UI (rà soát lần 2 qua ảnh chụp)
+  - [x] 31.1 Bộ nhận diện: `design/tokens.ts` dùng chung cho web và tiện ích (thang màu hồng MoMo, màu tier, chữ, bo góc), font Be Vietnam Pro tự host, `docs/BRAND.md`
+    - _Requirements: 40.1_
+  - [x] 31.2 Popup Flow B: một nút chính "Dán & kiểm tra", ảnh và QR là hai nút phụ, ô nhập tay và quyền riêng tư thu gọn
+    - _Requirements: 15.1, 40.1_
+  - [x] 31.3 Thẻ kết quả: lý do trước, hành động sau; Calm Shield bỏ khung lồng, banner theo màu thương hiệu, nút gọi xếp gọn, hotline có khoảng cách
+    - _Requirements: 27.3, 27.4, 27.9, 27.10, 40.1_
+  - [x] 31.4 Dashboard: thẻ Lá chắn có trạng thái trống hướng dẫn, chi tiêu chỉ hiện top 5, giao dịch và hóa đơn thu gọn, cảnh báo bỏ chữ in hoa
+    - _Requirements: 4.1, 40.1_
+  - [x] 31.5 Tiện ích dùng chung token màu, test web và tiện ích xanh, chụp lại ảnh để kiểm
+    - _Requirements: 35.6, 40.1_
+- [x] 32. Hoàn thiện để dùng được: lưu bền, báo người thân, chế độ demo, responsive
+  - [x] 32.1 Backend: `STORE_DB_PATH` lưu bộ đếm Lá chắn, Risk_Memory và sổ 24 giờ vào SQLite (khóa tài khoản lưu dạng HMAC), `/api/health` báo `store`
+    - _Requirements: 4.1, 7.1, 29.1_
+  - [x] 32.2 Báo người thân: khi HARD_HOLD hoặc Calm Shield, nút nhắn tin `sms:` soạn sẵn cho Trusted_Contact (không kèm nội dung tin lừa); backend gửi Trusted_Contact cả khi HARD
+    - _Requirements: 27.9_
+  - [x] 32.3 Chế độ demo: ô "Kịch bản demo" chỉ hiện khi bật `?demo=1` (lưu trong máy), tắt bằng `?demo=0`; trang `/demo` vẫn mở trực tiếp được
+    - _Requirements: 33.1, 40.1_
+  - [x] 32.4 Responsive: tablet và desktop dùng bố cục 2 cột, popup thành hộp thoại giữa màn hình, bong bóng bám theo khung app; chụp ảnh 360/768/1280
+    - _Requirements: 40.3_
+- [x] 33. Kiểm thử end-to-end trên Chrome thật và sửa lỗi phát hiện
+  - [x] 33.1 `web/scripts/e2e.mjs` (`npm run e2e`): 15 hành trình trên backend thật + bản build production + Chrome; fail khi có lỗi JS, console.error, HTTP 4xx/5xx hoặc request ra ngoài máy; nạp tiện ích thật vào Chromium
+    - _Requirements: 33.1, 35.1, 38.1, 40.2, 40.3_
+  - [x] 33.2 Sửa lỗi E2E bắt được: session theo thiết bị (localStorage), trả focus về bong bóng khi đóng popup, tiện ích nhận khung chat role=log có 1–2 tin, eval không ghi vào SQLite thật, favicon trang chat demo
+    - _Requirements: 29.1, 38.2, 40.2_
+  - [x] 33.3 Tài liệu: `docs/TESTING.md`, `docs/READINESS.md`, README
+    - _Requirements: 33.5_
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

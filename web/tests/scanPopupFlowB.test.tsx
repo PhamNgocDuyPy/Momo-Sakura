@@ -202,7 +202,7 @@ describe("ScanPopup ↔ Flow B", () => {
     expect(document.body.innerHTML).not.toMatch(/green-/);
     await act(async () => release());
     const finalBox = await screen.findByTestId("final-result");
-    expect(finalBox.innerHTML).toMatch(/amber-/);
+    expect(finalBox.innerHTML).toMatch(/caution-/);
     expect(screen.getByText("Cần kiểm tra thêm trước khi chuyển")).toBeInTheDocument();
     expect(screen.queryByText(/Chưa thấy dấu hiệu/)).toBeNull();
   });

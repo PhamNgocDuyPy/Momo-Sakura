@@ -100,7 +100,10 @@ def test_ui_hints_table() -> None:
     )
     assert not hard.handoff_allowed and not hard.show_transfer_now
     assert hard.missing_fields == ["account_number", "amount_vnd"]
-    assert not hard.calm_shield and hard.trusted_contacts == [] and hard.hotline is None
+    # HARD always offers the hotline and Trusted_Contact, with or without Calm Shield (task 32.2).
+    assert not hard.calm_shield and hard.trusted_contacts == [contact] and hard.hotline == "1900"
+    plain_soft = compute_ui_hints(tier=DecisionTier.SOFT_FRICTION, reason_codes=[], trusted_contacts=[contact], hotline="1900")
+    assert plain_soft.trusted_contacts == [] and plain_soft.hotline is None
 
     assert compute_ui_hints(tier=DecisionTier.ALLOW, reason_codes=[], context="ONLINE_ORDER").safe_payment_tips
     assert compute_ui_hints(tier=DecisionTier.ALLOW, reason_codes=[], context="AUTHORITY_REQUEST").calm_shield

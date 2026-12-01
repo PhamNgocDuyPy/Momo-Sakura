@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatVnd } from "../../lib/amount";
+import Button from "../ui/Button";
 
 interface Props {
   bankBin: string;
@@ -24,41 +25,32 @@ export default function TwoStepConfirm({
   const [step, setStep] = useState<1 | 2>(1);
   return (
     <section aria-label="Xác nhận chuyển tiền" className="space-y-3">
-      <dl className="rounded-xl bg-gray-50 p-3 text-sm">
-        <dt className="text-gray-500">Ngân hàng (BIN)</dt>
-        <dd>{bankBin}</dd>
-        <dt className="mt-1 text-gray-500">Số tài khoản</dt>
-        <dd>{accountNumber}</dd>
-        <dt className="mt-1 text-gray-500">Số tiền</dt>
-        <dd>{formatVnd(amountVnd)}</dd>
+      <dl className="rounded-card bg-white p-4 text-base shadow-card">
+        <dt className="text-sm text-ink-muted">Ngân hàng (BIN)</dt>
+        <dd className="font-medium">{bankBin}</dd>
+        <dt className="mt-3 text-sm text-ink-muted">Số tài khoản</dt>
+        <dd className="font-medium">{accountNumber}</dd>
+        <dt className="mt-3 text-sm text-ink-muted">Số tiền</dt>
+        <dd className="text-xl font-bold text-momo">{formatVnd(amountVnd)}</dd>
         {memo !== "" && (
           <>
-            <dt className="mt-1 text-gray-500">Lời nhắn</dt>
-            <dd>{memo}</dd>
+            <dt className="mt-3 text-sm text-ink-muted">Lời nhắn</dt>
+            <dd className="font-medium">{memo}</dd>
           </>
         )}
       </dl>
       {step === 1 ? (
-        <button
-          type="button"
-          onClick={() => setStep(2)}
-          className="w-full rounded-lg bg-pink-600 px-4 py-2 text-white"
-        >
+        <Button block onClick={() => setStep(2)}>
           Kiểm tra thông tin
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onConfirm}
-          className="w-full rounded-lg bg-pink-600 px-4 py-2 text-white disabled:bg-gray-300"
-        >
-          Xác nhận chuyển
-        </button>
+        <Button block disabled={busy} onClick={onConfirm}>
+          {busy ? "Guardian đang kiểm tra…" : "Xác nhận chuyển"}
+        </Button>
       )}
-      <button type="button" onClick={onBack} className="w-full text-sm text-gray-600">
+      <Button variant="ghost" block onClick={onBack}>
         Sửa thông tin
-      </button>
+      </Button>
     </section>
   );
 }

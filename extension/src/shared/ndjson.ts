@@ -43,6 +43,10 @@ export function normalizeCheckResponse(raw: unknown): CheckResponse | null {
       calm_shield: hints.calm_shield === true,
       hotline: typeof hints.hotline === "string" && hints.hotline ? hints.hotline : null,
     },
+    // R2: only the fact that a name confirmation is pending is kept; names are never shown here.
+    ...(isRecord(raw.name_confirmation) && typeof raw.name_confirmation.pending_id === "string"
+      ? { name_confirmation: { pending_id: raw.name_confirmation.pending_id } }
+      : {}),
   };
 }
 

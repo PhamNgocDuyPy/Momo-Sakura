@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     sandbox_now: str = "2026-11-30T20:00:00+07:00"
     audit_log_path: str = "./var/audit.jsonl"
     risk_memory_ttl_hours: int = Field(default=24, gt=0)
+    # SQLite file for shield stats, Risk_Memory and the 24 h ledger. Empty = in memory only.
+    store_db_path: str = ""
     # Thresholds
     fan_in_velocity_threshold: int = Field(default=10, gt=0)
     prefilter_soft_threshold: float = Field(default=0.85, ge=0.0, le=1.0)

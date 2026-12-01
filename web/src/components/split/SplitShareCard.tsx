@@ -32,21 +32,21 @@ export default function SplitShareCard({ name, share }: Props) {
   return (
     <li
       data-testid={`share-${share.participant_id}`}
-      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3"
+      className="flex items-center justify-between gap-3 rounded-card border border-line bg-white p-3"
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
-        <p data-testid={`share-amount-${share.participant_id}`} className="text-lg font-bold text-pink-700">
+        <p className="truncate text-sm font-semibold text-ink">{name}</p>
+        <p data-testid={`share-amount-${share.participant_id}`} className="text-lg font-bold text-momo">
           {formatVnd(share.amount_vnd)}
         </p>
-        {share.is_payee && <p className="text-xs text-slate-500">Phần của bạn, không cần chuyển.</p>}
+        {share.is_payee && <p className="text-xs text-ink-muted">Phần của bạn, không cần chuyển.</p>}
       </div>
       {dataUrl && (
         <img
           src={dataUrl}
           alt={`Mã QR chuyển ${formatVnd(share.amount_vnd)} cho bạn`}
           data-testid={`share-qr-${share.participant_id}`}
-          className="h-24 w-24 shrink-0 rounded-lg border border-slate-200"
+          className="h-24 w-24 shrink-0 rounded-btn border border-line"
         />
       )}
     </li>

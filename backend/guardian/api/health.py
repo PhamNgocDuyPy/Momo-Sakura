@@ -22,8 +22,11 @@ def _llm_model(settings: Settings) -> str | None:
 async def health(
     request: Request, settings: Settings = Depends(get_settings_dep)
 ) -> dict[str, object]:
+    container = get_container(request)
     return {
-        "audit": get_container(request).audit.health,
+        "audit": container.audit.health,
+        # "memory" = state is lost on restart; "ok"/"degraded" = SQLite at STORE_DB_PATH.
+        "store": container.store_db.health if container.store_db is not None else "memory",
         "status": "ok",
         "llm_provider": settings.llm_provider,
         "llm_model": _llm_model(settings),

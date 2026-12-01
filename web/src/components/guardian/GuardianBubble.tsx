@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useGuardian } from "../../state/guardianStore";
 import {
   BUBBLE_SIZE,
@@ -23,6 +23,7 @@ function initialPosition(): Point {
 
 export default function GuardianBubble() {
   const { state, dispatch } = useGuardian();
+  const reduceMotion = useReducedMotion();
   const start = useRef<Point | null>(null);
   const [initial] = useState(initialPosition);
   const x = useMotionValue(initial.x);
@@ -48,12 +49,12 @@ export default function GuardianBubble() {
       type="button"
       aria-label="Mở Guardian"
       data-testid="guardian-bubble"
-      className="fixed left-0 top-0 z-40 flex touch-none items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white shadow-lg shadow-pink-500/40"
+      className="fixed left-0 top-0 z-40 flex touch-none items-center justify-center rounded-full bg-momo text-white shadow-lg shadow-momo/40 ring-2 ring-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-momo-ring focus-visible:ring-offset-2"
       style={{ x, y, width: BUBBLE_SIZE, height: BUBBLE_SIZE }}
       drag
       dragMomentum={false}
       dragElastic={0}
-      whileTap={{ scale: 0.92 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.92 }}
       onPointerDown={(e) => {
         start.current = { x: e.clientX, y: e.clientY };
       }}
@@ -71,8 +72,9 @@ export default function GuardianBubble() {
       onDragEnd={() => {
         const snapped = snapToEdge({ x: x.get(), y: y.get() }, viewport());
         savePosition(snapped);
-        animate(x, snapped.x, { type: "spring", stiffness: 400, damping: 32 });
-        animate(y, snapped.y, { type: "spring", stiffness: 400, damping: 32 });
+        const spring = reduceMotion ? { duration: 0 } : ({ type: "spring", stiffness: 400, damping: 32 } as const);
+        animate(x, snapped.x, spring);
+        animate(y, snapped.y, spring);
       }}
     >
       <ShieldIcon className="h-7 w-7" />

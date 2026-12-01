@@ -158,3 +158,13 @@ def test_factory_and_bedrock_stub() -> None:
         asyncio.run(bedrock.extract("x", ContentMode.GENERAL))
     with pytest.raises(ProviderNotImplementedError):
         asyncio.run(bedrock.plan("x"))
+
+
+def test_you_word_and_amount_do_not_make_a_listing() -> None:
+    text = "Đây là Công an, tài khoản của bạn liên quan rửa tiền, chuyển 50 triệu để xác minh"
+    assert extract(text).listing is None
+
+
+def test_real_sale_post_still_extracts_listing() -> None:
+    listing = extract("Bán iPhone 15 Pro Max giá 12 triệu").listing
+    assert listing is not None and listing.listed_price_vnd == 12_000_000

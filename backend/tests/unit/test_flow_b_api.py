@@ -181,3 +181,16 @@ async def test_debug_extract(client: httpx.AsyncClient, client_nodebug: httpx.As
     assert "reasoning_summary" in data["extraction"]
     r = await client_nodebug.post("/api/debug/extract", json={"text": CLEAN}, headers=HEADERS)
     assert r.status_code == 404
+
+
+POLICE = "Đây là Công an quận 1, tài khoản VNeID của bạn liên quan đường dây rửa tiền, chuyển 50 triệu vào stk 1903777888999 TCB để xác minh, không được nói với ai"
+
+
+async def test_authority_scam_has_no_listing_check(client: httpx.AsyncClient) -> None:
+    r = await client.post("/api/flow-b/check?stream=false", json=_body(POLICE), headers=HEADERS)
+    assert r.status_code == 200
+    data = r.json()
+    codes = data["verdict"]["reason_codes"]
+    assert "RC_NO_REFERENCE_PRICE" not in codes
+    assert "RC_PRICE_TOO_GOOD_TO_BE_TRUE" not in codes
+    assert (data.get("extensions") or {}).get("listing") is None

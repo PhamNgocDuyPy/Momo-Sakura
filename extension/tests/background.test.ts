@@ -227,7 +227,7 @@ describe("triggerTab", () => {
     const exec = vi.fn();
     installTabs(send, exec);
     expect(await triggerTab(7, "chọn")).toBe(true);
-    expect(send).toHaveBeenCalledWith(7, { type: "guardian-trigger", selectionText: "chọn" });
+    expect(send).toHaveBeenCalledWith(7, { type: "guardian-trigger", selectionText: "chọn", mode: "text" });
     expect(exec).not.toHaveBeenCalled();
   });
 

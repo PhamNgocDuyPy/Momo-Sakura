@@ -72,10 +72,18 @@ describe("App · Tự động bảo vệ", () => {
   it("turning it off removes the chips", async () => {
     install({ [AUTO_PROTECT_KEY]: { [window.location.hostname]: true } });
     render(<App />);
-    await waitFor(() => expect(screen.getByTestId("guardian-auto-toggle")).toHaveTextContent("Bật"));
+    // The stored switch is read asynchronously; the observer only starts once the toggle shows "Bật".
+    const toggle = await screen.findByTestId("guardian-auto-toggle");
+    await waitFor(() => expect(toggle).toHaveTextContent("Bật"), { timeout: 3000 });
     addMessage(SCAM);
-    await waitFor(() => expect(chips()).toHaveLength(1), { timeout: 2000 });
-    fireEvent.click(screen.getByTestId("guardian-auto-toggle"));
-    await waitFor(() => expect(chips()).toHaveLength(0));
+    // The MutationObserver callback plus the 300 ms debounce attach the chip asynchronously.
+    await waitFor(() => expect(chips()).toHaveLength(1), { timeout: 3000 });
+    fireEvent.click(toggle);
+    await waitFor(() => expect(toggle).toHaveTextContent("Tắt"), { timeout: 3000 });
+    await waitFor(() => expect(store[AUTO_PROTECT_KEY]).toEqual({}), { timeout: 3000 });
+    await waitFor(() => expect(chips()).toHaveLength(0), { timeout: 3000 });
+    // Stays removed: no late observer flush brings a chip back.
+    await new Promise((r) => setTimeout(r, 450));
+    expect(chips()).toHaveLength(0);
   });
 });

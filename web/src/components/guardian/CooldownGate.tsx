@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
+import Button from "../ui/Button";
 import System2Questions from "./System2Questions";
 
 interface Props {
@@ -7,9 +8,17 @@ interface Props {
   /** Called when the user presses continue after cooldown and all questions are answered. */
   onContinue: (answeredCount: number) => void;
   busy?: boolean;
+  /** Label of the continue button. */
+  continueLabel?: string;
+  /** "secondary" renders the continue action as an outline button (SOFT_FRICTION hierarchy). */
+  continueVariant?: "primary" | "secondary";
 }
 
-export default function CooldownGate({ coolingOffSeconds, questions, onContinue, busy = false }: Props) {
+export default function CooldownGate({ coolingOffSeconds, questions, onContinue,
+  busy = false,
+  continueLabel = "Tiếp tục chuyển tiền",
+  continueVariant = "primary",
+}: Props) {
   const [remaining, setRemaining] = useState(coolingOffSeconds);
   const [answered, setAnswered] = useState<boolean[]>(() => questions.map(() => false));
 
@@ -40,18 +49,19 @@ export default function CooldownGate({ coolingOffSeconds, questions, onContinue,
         onAnswer={(i) => setAnswered((prev) => prev.map((v, idx) => (idx === i ? true : v)))}
       />
       {remaining > 0 && (
-        <p role="timer" className="text-sm text-gray-700">
+        <p role="timer" className="rounded-btn bg-amber-50 p-3 text-sm font-medium text-amber-900">
           Vui lòng chờ {remaining} giây để suy nghĩ lại.
         </p>
       )}
-      <button
-        type="button"
+      <Button
+        block
+        variant={continueVariant}
+        data-testid="cooldown-continue"
         disabled={!ready}
         onClick={() => onContinue(answeredCount)}
-        className="w-full rounded-lg bg-pink-600 px-4 py-2 text-white disabled:bg-gray-300"
       >
-        Tiếp tục chuyển tiền
-      </button>
+        {continueLabel}
+      </Button>
     </div>
   );
 }

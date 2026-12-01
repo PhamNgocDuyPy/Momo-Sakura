@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { matchExpectation, resolvePrev } from "../lib/expectation";
+import BackLink from "../components/ui/BackLink";
+import Button from "../components/ui/Button";
+import Skeleton from "../components/ui/Skeleton";
+import { EmptyState, ErrorState } from "../components/ui/StateMessage";
 import { evalApi } from "../services/api";
+import { setDemoMode } from "../lib/demoMode";
 import { useGuardianOptional } from "../state/guardianStore";
 import type { CheckResponse, EvalScenario } from "../types/api";
 
@@ -55,12 +60,15 @@ function isCheckResponse(body: unknown): body is CheckResponse {
 }
 
 export default function DemoScenariosPage() {
+  // Whoever opens the demo page gets the dashboard shortcut back (task 32.3).
+  useEffect(() => setDemoMode(true), []);
   const guardian = useGuardianOptional();
   const dispatch = guardian?.dispatch;
   const [scenarios, setScenarios] = useState<EvalScenario[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [outcomes, setOutcomes] = useState<Record<string, ScenarioOutcome>>({});
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +83,12 @@ export default function DemoScenariosPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
+
+  const reload = (): void => {
+    setLoadError(false);
+    setAttempt((n) => n + 1);
+  };
 
   const runScenario = useCallback(
     async (scenario: EvalScenario): Promise<boolean> => {
@@ -144,68 +157,68 @@ export default function DemoScenariosPage() {
   const passedCount = finished.filter((s) => outcomes[s.id]?.status === "passed").length;
 
   return (
-    <main className="mx-auto max-w-md space-y-3 p-4">
-      <h1 className="text-xl font-semibold">Kịch bản demo</h1>
-      <p className="text-sm text-gray-600">
+    <main className="space-y-3 px-4 pb-28 pt-4 md:mx-auto md:max-w-3xl md:px-6 md:pt-8">
+      <header className="flex items-center gap-2">
+        <BackLink />
+        <h1 className="text-2xl font-bold">Kịch bản demo</h1>
+      </header>
+      <p className="text-sm text-ink-muted">
         Kết quả chạy từ trang này không được tính vào thống kê Shield. Dữ liệu là sandbox.
       </p>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          className="rounded bg-pink-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
-          disabled={busy || runnable.length === 0}
-          onClick={() => void runAll()}
-        >
+      <div className="flex items-center justify-between gap-3">
+        <Button disabled={busy || runnable.length === 0} onClick={() => void runAll()}>
           Chạy tất cả
-        </button>
-        <p role="status" className="text-sm font-medium">
+        </Button>
+        <p role="status" className="text-base font-semibold">
           Đạt {passedCount}/{runnable.length}
         </p>
       </div>
       {loadError && (
-        <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">
-          Không tải được danh sách kịch bản.
-        </p>
+        <ErrorState
+          message="Không tải được danh sách kịch bản. Bạn kiểm tra kết nối tới máy chủ Guardian rồi thử lại."
+          onRetry={reload}
+        />
       )}
-      {!scenarios && !loadError && <p className="text-sm text-gray-500">Đang tải...</p>}
-      <ul className="space-y-2">
+      {!scenarios && !loadError && (
+        <div role="status" aria-label="Đang tải danh sách kịch bản" data-testid="demo-loading" className="space-y-2">
+          <Skeleton className="h-24 w-full rounded-card" />
+          <Skeleton className="h-24 w-full rounded-card" />
+          <Skeleton className="h-24 w-full rounded-card" />
+        </div>
+      )}
+      {scenarios && scenarios.length === 0 && <EmptyState>Chưa có kịch bản demo nào.</EmptyState>}
+      <ul className="space-y-3">
         {(scenarios ?? []).map((s) => {
           const outcome = outcomes[s.id];
           const disabled = busy || missingDebug(s);
           return (
-            <li key={s.id} data-testid={`scenario-${s.id}`} className="rounded border bg-white p-3 text-sm">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-medium">
+            <li key={s.id} data-testid={`scenario-${s.id}`} className="rounded-card bg-white p-4 text-sm shadow-card">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-base font-semibold">
                     {s.id} · {s.title_vi}
                   </p>
-                  <p className="text-gray-600">{s.description_vi}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="mt-1 text-ink-muted">{s.description_vi}</p>
+                  <p className="mt-1 break-words text-xs text-ink-muted">
                     Mong đợi: {s.cases.map((c) => describeExpectation(c.expect)).join(" | ")}
                   </p>
                   {missingDebug(s) && (
-                    <p className="text-xs text-amber-700">Cần bật GUARDIAN_DEBUG ở backend để chạy kịch bản này.</p>
+                    <p className="mt-1 text-xs text-amber-900">Cần bật GUARDIAN_DEBUG ở backend để chạy kịch bản này.</p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  aria-label={`Chạy ${s.id}`}
-                  className="shrink-0 rounded border px-2 py-1 disabled:opacity-50"
-                  disabled={disabled}
-                  onClick={() => void runOne(s)}
-                >
+                <Button variant="secondary" size="sm" aria-label={`Chạy ${s.id}`} disabled={disabled} onClick={() => void runOne(s)}>
                   Chạy
-                </button>
+                </Button>
               </div>
-              {outcome?.status === "running" && <p className="mt-1 text-gray-500">Đang chạy...</p>}
-              {outcome?.status === "passed" && <p className="mt-1 font-medium text-green-700">Đạt</p>}
+              {outcome?.status === "running" && <p className="mt-2 text-ink-muted">Đang chạy...</p>}
+              {outcome?.status === "passed" && <p className="mt-2 font-semibold text-emerald-800">Đạt</p>}
               {outcome?.status === "failed" && (
-                <div className="mt-1 space-y-1 text-red-700">
-                  <p className="font-medium">Không đạt</p>
+                <div className="mt-2 space-y-1 text-red-800">
+                  <p className="font-semibold">Không đạt</p>
                   {outcome.cases
                     .filter((c) => c.mismatches.length > 0)
                     .map((c, i) => (
-                      <div key={i} className="rounded bg-red-50 p-2">
+                      <div key={i} className="rounded-btn bg-red-50 p-2">
                         <p>Mong đợi: {c.expectedText}</p>
                         <p>
                           Thực tế: {c.actualTier ?? "không có tier"}
@@ -221,7 +234,7 @@ export default function DemoScenariosPage() {
                 </div>
               )}
               {outcome?.status === "passed" && outcome.cases.length > 0 && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-muted">
                   Thực tế: {outcome.cases.map((c) => c.actualTier ?? "-").join(" | ")}
                 </p>
               )}

@@ -15,7 +15,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client", "chrome", "vitest/globals", "@testing-library/jest-dom"]
+    "types": ["vite/client", "chrome", "node", "vitest/globals", "@testing-library/jest-dom"]
   },
   "include": ["src", "tests", "vite.config.ts", "tailwind.config.ts"]
 }

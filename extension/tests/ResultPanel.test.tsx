@@ -9,20 +9,71 @@ import { makeResponse } from "./helpers";
 const WEB = "http://localhost:5173";
 
 describe("ResultPanel", () => {
-  it("shows only verdict text, HARD styling, cooling note and small reason codes", () => {
+  it("shows only verdict text, HARD styling, cooling note and no visible reason codes", () => {
     const { container } = render(<ResultPanel response={makeResponse()} webUrl={WEB} onClose={() => {}} />);
     const panel = screen.getByTestId("result-panel");
     expect(panel).toHaveAttribute("data-tier", "HARD_HOLD");
-    expect(panel.className).toContain("border-red-400");
-    expect(panel.className).toContain("bg-red-50");
-    expect(screen.getByTestId("tier-label")).toHaveTextContent("Rất có dấu hiệu lừa đảo");
+    expect(panel.className).toContain("border-danger-line");
+    expect(panel.className).toContain("bg-danger-bg");
+    expect(screen.getByTestId("tier-label")).toHaveTextContent("Guardian đã tạm giữ giao dịch này");
     expect(screen.getByText("Người gửi tự xưng là công an và đòi chuyển tiền gấp.")).toBeInTheDocument();
     expect(screen.getByTestId("system2")).toHaveTextContent("Cơ quan chức năng có bao giờ");
     expect(screen.getByTestId("cooling")).toHaveTextContent("1 phút");
-    expect(screen.getByTestId("reason-codes")).toHaveTextContent("RC_AUTHORITY_COERCION");
+    expect(screen.queryByTestId("reason-codes")).toBeNull();
+    expect(container.textContent).not.toContain("RC_");
     expect(container.textContent).not.toMatch(/100\s*%\s*an toàn/i);
     expect(screen.getByTestId("open-guardian")).toHaveAttribute("href", WEB);
     expect(screen.getByTestId("open-guardian")).toHaveAttribute("target", "_blank");
+  });
+
+  it("reveals reason codes only after opening \"Chi tiết kỹ thuật\"", () => {
+    render(<ResultPanel response={makeResponse()} webUrl={WEB} onClose={() => {}} />);
+    const toggle = screen.getByTestId("tech-toggle");
+    expect(toggle).toHaveTextContent("Chi tiết kỹ thuật");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(/RC_AUTHORITY_COERCION/)).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByTestId("reason-codes")).toHaveTextContent("RC_AUTHORITY_COERCION");
+    fireEvent.click(toggle);
+    expect(screen.queryByTestId("reason-codes")).toBeNull();
+  });
+
+  it("puts the actions in a sticky bar and the overlay panel scrolls within the viewport", () => {
+    render(<Overlay state={{ phase: "final", response: makeResponse() }} webUrl={WEB} onClose={() => {}} />);
+    const bar = screen.getByTestId("action-bar");
+    expect(bar.className).toContain("sticky");
+    expect(bar.className).toContain("bottom-0");
+    expect(bar).toContainElement(screen.getByTestId("open-guardian"));
+    expect(bar).toContainElement(screen.getByTestId("result-close"));
+    const dialog = screen.getByTestId("guardian-dialog");
+    expect(dialog.className).toContain("max-h-[calc(100vh-2rem)]");
+    expect(dialog.className).toContain("overflow-y-auto");
+  });
+
+  it.each([["SOFT_FRICTION"], ["HARD_HOLD"]] as const)("%s: verifying first is primary, the web app link is secondary", (tier) => {
+    const response = makeResponse();
+    response.verdict = { ...response.verdict, decision_tier: tier };
+    const onClose = vi.fn();
+    render(<ResultPanel response={response} webUrl={WEB} onClose={onClose} />);
+    const buttons = screen.getByTestId("action-bar").querySelectorAll("a, button");
+    expect(buttons[0]).toHaveAttribute("data-testid", "result-close");
+    expect(buttons[0]).toHaveTextContent("Tôi sẽ xác minh trước");
+    expect(buttons[0].className).toContain("g-btn-primary");
+    expect(screen.getByTestId("open-guardian").className).toContain("g-btn-secondary");
+    expect(screen.getByTestId("open-guardian").className).not.toContain("g-btn-primary");
+    fireEvent.click(buttons[0]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ALLOW keeps \"Mở MoMo Guardian\" as the primary action", () => {
+    const response = makeResponse();
+    response.verdict = { ...response.verdict, decision_tier: "ALLOW", reason_codes: ["RC_NO_SCAM_SIGNAL_FOUND"] };
+    render(<ResultPanel response={response} webUrl={WEB} onClose={() => {}} />);
+    const buttons = screen.getByTestId("action-bar").querySelectorAll("a, button");
+    expect(buttons[0]).toHaveAttribute("data-testid", "open-guardian");
+    expect(buttons[0].className).toContain("g-btn-primary");
+    expect(screen.getByTestId("result-close").className).toContain("g-btn-secondary");
   });
 
   it("renders no free text beyond verdict fields and fixed labels", () => {
@@ -44,7 +95,7 @@ describe("ResultPanel", () => {
       cooling_off_seconds: 0,
     };
     const { container } = render(<ResultPanel response={response} webUrl={WEB} onClose={() => {}} />);
-    expect(screen.getByTestId("result-panel").className).toContain("bg-green-50");
+    expect(screen.getByTestId("result-panel").className).toContain("bg-safe-bg");
     expect(screen.getByTestId("tier-label")).toHaveTextContent("Chưa thấy dấu hiệu bất thường");
     expect(container.textContent).not.toMatch(/100\s*%/);
     expect(container.textContent).not.toMatch(/tuyệt đối an toàn|hoàn toàn an toàn/i);
@@ -83,6 +134,13 @@ describe("Calm Shield", () => {
     expect(screen.getByTestId("tier-label").parentElement?.className).toContain("text-[1.125rem]");
   });
 
+  it("has a sticky action bar, no reason codes, and verify-first as primary", () => {
+    render(<ResultPanel response={calm()} webUrl={WEB} onClose={() => {}} />);
+    expect(screen.getByTestId("action-bar").className).toContain("sticky");
+    expect(screen.queryByTestId("reason-codes")).toBeNull();
+    expect(screen.getByTestId("result-close").className).toContain("g-btn-primary");
+    expect(screen.getByTestId("open-guardian").className).toContain("g-btn-secondary");
+  });
   it("omits the call link when there is no hotline", () => {
     const r = calm();
     r.ui_hints.hotline = null;
@@ -99,6 +157,13 @@ describe("error path", () => {
     expect(container.querySelector("[data-tier]")).toBeNull();
   });
 
+  it("ErrorPanel keeps its actions in a sticky bar", () => {
+    render(<ErrorPanel message="Lỗi" onRetry={() => {}} onClose={() => {}} />);
+    const bar = screen.getByTestId("action-bar");
+    expect(bar.className).toContain("sticky");
+    expect(bar).toContainElement(screen.getByTestId("error-retry"));
+    expect(bar).toContainElement(screen.getByTestId("error-close"));
+  });
   it("Overlay in error state shows no result panel and no ALLOW wording", () => {
     const { container } = render(
       <Overlay state={{ phase: "error", message: "MoMo Guardian phản hồi quá lâu. Vui lòng thử lại sau." }} webUrl={WEB} onClose={() => {}} />,
