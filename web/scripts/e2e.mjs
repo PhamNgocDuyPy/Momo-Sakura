@@ -476,6 +476,7 @@ async function main() {
       const tier = await tierEl.getAttribute("data-tier");
       expect(tier === "HARD_HOLD", `extension verdict ${tier}`);
       expect(await page.getByText("Tôi sẽ xác minh trước").first().isVisible(), "primary action missing");
+      await page.screenshot({ path: join(outDir, "extension-demo-chat.png") });
     } finally {
       await ctx.close();
     }
