@@ -21,3 +21,4 @@ web/screenshots/
 
 *.tsbuildinfo
 web/e2e-out/
+docs/private/

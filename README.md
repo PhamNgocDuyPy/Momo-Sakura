@@ -270,6 +270,7 @@ Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
 ## Tài liệu
 
 - [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md) – luồng, đầu vào/đầu ra người dùng, thuật ngữ, toàn bộ mã RC_*, lộ trình mobile.
+- [docs/FEATURES.md](docs/FEATURES.md) – từng chức năng: người dùng làm gì, nhận lại gì, code ở đâu.
 - [docs/READINESS.md](docs/READINESS.md) – đánh giá mức sẵn sàng so với định hướng, việc cần làm để thành trợ lý AI thật.
 - [docs/TESTING.md](docs/TESTING.md) – các tầng kiểm thử, 15 hành trình E2E, lỗi E2E đã bắt.
 - [docs/BRAND.md](docs/BRAND.md) – bộ nhận diện: màu, chữ, thứ bậc nút, chuyển động. Token dùng chung ở `design/tokens.ts`.
