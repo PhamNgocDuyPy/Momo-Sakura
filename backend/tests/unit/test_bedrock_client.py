@@ -78,7 +78,7 @@ def test_extract_ok_and_request_shape() -> None:
     kw = sdk.kwargs
     assert kw is not None
     assert kw["modelId"] == "us.amazon.nova-pro-v1:0"
-    assert kw["inferenceConfig"] == {"maxTokens": 600}
+    assert kw["inferenceConfig"] == {"maxTokens": 600, "temperature": 0}
 
     tool_cfg = kw["toolConfig"]
     assert tool_cfg["toolChoice"] == {"tool": {"name": EXTRACTION_TOOL}}

@@ -1,4 +1,4 @@
-﻿"""Shared enums for MoMo Guardian (single source of truth for the API and policy layers)."""
+"""Shared enums for MoMo Guardian (single source of truth for the API and policy layers)."""
 
 from __future__ import annotations
 
@@ -47,6 +47,8 @@ class HardSource(StrEnum):
     RISK_MEMORY = auto()
     PLAYBOOK_HARD = auto()
     PROMO_FAKE = auto()
+    # Deterministic scam signature (kind of scam + money or code ask), independent of the LLM.
+    SCAM_SIGNATURE = auto()
 
 
 class SourceIntegrity(StrEnum):

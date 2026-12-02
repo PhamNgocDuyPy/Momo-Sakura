@@ -621,6 +621,15 @@ Quy ước chung cho mọi task:
     - _Requirements: 29.1, 38.2, 40.2_
   - [x] 33.3 Tài liệu: `docs/TESTING.md`, `docs/READINESS.md`, README
     - _Requirements: 33.5_
+- [x] 34. Harness không phụ thuộc LLM (sửa lỗi lọt lừa đảo trước khi quay demo)
+  - [x] 34.1 `policy/signatures.py`: 8 chữ ký lừa đảo tất định (kiểu lừa + yêu cầu tiền/mã) chạy ở mọi lần kiểm tra Flow B, độc lập kết quả LLM; mã mới `RC_CREDENTIAL_REQUEST`, nguồn HARD `SCAM_SIGNATURE`
+    - _Requirements: 15.7, 16.4_
+  - [x] 34.2 Dấu hiệu thao túng tất định luôn gộp vào cues để Calm Shield bật cả khi LLM lỗi; `/api/health` báo `llm_last_status`, `llm_calls_ok`, `llm_calls_failed`
+    - _Requirements: 27.1, 17.11_
+  - [x] 34.3 System prompt Bedrock định nghĩa từng playbook và cue bằng dấu hiệu tiếng Việt, `temperature=0`
+    - _Requirements: 13.3_
+  - [x] 34.4 `.gitattributes` ép LF cho `*.sh`, `*.service`, Caddyfile, `fixtures/**`; test chữ ký (26) và test LLM sai/lỗi (3)
+    - _Requirements: 33.5_
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

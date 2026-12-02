@@ -34,6 +34,7 @@ RC_FAN_IN_VELOCITY_HIGH = "RC_FAN_IN_VELOCITY_HIGH"
 RC_FLOWB_FLAGGED_RECENTLY = "RC_FLOWB_FLAGGED_RECENTLY"
 RC_UNOFFICIAL_APK_PHISHING = "RC_UNOFFICIAL_APK_PHISHING"
 RC_AUTHORITY_COERCION = "RC_AUTHORITY_COERCION"
+RC_CREDENTIAL_REQUEST = "RC_CREDENTIAL_REQUEST"
 RC_BANK_COACHING_DETECTED = "RC_BANK_COACHING_DETECTED"
 RC_URGENT_THIRD_PARTY_ACCT = "RC_URGENT_THIRD_PARTY_ACCT"
 RC_REMOTE_SCREEN_TAKEOVER = "RC_REMOTE_SCREEN_TAKEOVER"
@@ -114,15 +115,21 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_UNOFFICIAL_APK_PHISHING, _T.HARD_HOLD, 60, 70,
-        frozenset({_H.URL_APK_OR_GOV_SPOOF, _H.PLAYBOOK_HARD}),
+        frozenset({_H.URL_APK_OR_GOV_SPOOF, _H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Liên kết giả mạo cơ quan hoặc bắt tải ứng dụng ngoài kho chính thức. Đừng bấm và đừng cài đặt.",
         "Liên kết tải APK, giả mạo cơ quan nhà nước hoặc kịch bản phishing/malware.",
     ),
     ReasonCodeSpec(
         RC_AUTHORITY_COERCION, _T.HARD_HOLD, 60, 80,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Công an và cơ quan nhà nước không yêu cầu chuyển tiền qua ví hay qua điện thoại.",
         "Kịch bản mạo danh công an, cơ quan nhà nước, VNeID để ép chuyển tiền.",
+    ),
+    ReasonCodeSpec(
+        RC_CREDENTIAL_REQUEST, _T.HARD_HOLD, 60, 85,
+        frozenset({_H.SCAM_SIGNATURE}),
+        "Có người xin mã OTP, mật khẩu hoặc mã thẻ của bạn. Ngân hàng và MoMo không bao giờ hỏi những mã này.",
+        "Nội dung đòi người dùng đọc hoặc gửi OTP, mật khẩu, mã PIN, CVV hay số thẻ.",
     ),
     ReasonCodeSpec(
         RC_BANK_COACHING_DETECTED, _T.HARD_HOLD, 60, 90,
@@ -132,19 +139,19 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_URGENT_THIRD_PARTY_ACCT, _T.HARD_HOLD, 60, 100,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Người thân cần tiền gấp nhưng lại nhờ chuyển vào tài khoản của người khác. Hãy gọi lại số quen để kiểm tra.",
         "Kịch bản giả người thân (deepfake) cần tiền gấp và đưa tài khoản của bên thứ ba.",
     ),
     ReasonCodeSpec(
         RC_REMOTE_SCREEN_TAKEOVER, _T.HARD_HOLD, 60, 110,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Có yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa. Kẻ gian có thể chiếm tài khoản của bạn.",
         "Yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa, kèm kịch bản HARD.",
     ),
     ReasonCodeSpec(
         RC_FAKE_SHIPPER_RECALL, _T.HARD_HOLD, 60, 120,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Shipper thật không yêu cầu chuyển khoản để thu hồi hay hoàn đơn.",
         "Kịch bản giả shipper đòi chuyển khoản để thu hồi hoặc hoàn đơn.",
     ),
@@ -156,13 +163,13 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_TASK_SCAM_UNLOCK_FEE, _T.HARD_HOLD, 60, 140,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Việc làm online đòi nạp tiền hoặc phí mở khóa là kiểu lừa đảo nhiệm vụ.",
         "Lừa đảo việc làm nhiệm vụ online đòi nạp tiền hoặc phí mở khóa.",
     ),
     ReasonCodeSpec(
         RC_GUARANTEED_RETURN_PIG_BUTCHERING, _T.HARD_HOLD, 60, 150,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Lời hứa lãi cao, cam kết không lỗ là dấu hiệu lừa đảo đầu tư.",
         "Lừa đảo đầu tư hoặc tình cảm hứa lãi cao, cam kết không lỗ.",
     ),

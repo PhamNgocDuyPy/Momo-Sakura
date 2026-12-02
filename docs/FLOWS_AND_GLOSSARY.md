@@ -415,6 +415,7 @@ Bảng sinh từ `REGISTRY` trong `backend/guardian/reason_codes.py`, sắp xế
 | `RC_FLOWB_FLAGGED_RECENTLY` | HARD_HOLD | 60 | Risk_Memory của phiên có mục chưa hết hạn cho tài khoản hoặc tên miền này. |
 | `RC_UNOFFICIAL_APK_PHISHING` | HARD_HOLD | 60 | Liên kết tải APK, giả mạo cơ quan nhà nước hoặc kịch bản phishing/malware. |
 | `RC_AUTHORITY_COERCION` | HARD_HOLD | 60 | Kịch bản mạo danh công an, cơ quan nhà nước, VNeID để ép chuyển tiền. |
+| `RC_CREDENTIAL_REQUEST` | HARD_HOLD | 60 | Nội dung đòi người dùng đọc hoặc gửi OTP, mật khẩu, mã PIN, CVV hay số thẻ. |
 | `RC_BANK_COACHING_DETECTED` | HARD_HOLD | 60 | Nội dung dặn nạn nhân cách trả lời ngân hàng, kèm kịch bản thuộc nhóm HARD. |
 | `RC_URGENT_THIRD_PARTY_ACCT` | HARD_HOLD | 60 | Kịch bản giả người thân (deepfake) cần tiền gấp và đưa tài khoản của bên thứ ba. |
 | `RC_REMOTE_SCREEN_TAKEOVER` | HARD_HOLD | 60 | Yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa, kèm kịch bản HARD. |
@@ -485,6 +486,7 @@ pass^3 = 100% trên MockLLM chỉ chứng minh Control Plane chạy đúng. Con 
 | `RC_FLOWB_FLAGGED_RECENTLY` | HARD_HOLD | 60 | Risk_Memory của phiên có mục chưa hết hạn cho tài khoản hoặc tên miền này. |
 | `RC_UNOFFICIAL_APK_PHISHING` | HARD_HOLD | 60 | Liên kết tải APK, giả mạo cơ quan nhà nước hoặc kịch bản phishing/malware. |
 | `RC_AUTHORITY_COERCION` | HARD_HOLD | 60 | Kịch bản mạo danh công an, cơ quan nhà nước, VNeID để ép chuyển tiền. |
+| `RC_CREDENTIAL_REQUEST` | HARD_HOLD | 60 | Nội dung đòi người dùng đọc hoặc gửi OTP, mật khẩu, mã PIN, CVV hay số thẻ. |
 | `RC_BANK_COACHING_DETECTED` | HARD_HOLD | 60 | Nội dung dặn nạn nhân cách trả lời ngân hàng, kèm kịch bản thuộc nhóm HARD. |
 | `RC_URGENT_THIRD_PARTY_ACCT` | HARD_HOLD | 60 | Kịch bản giả người thân (deepfake) cần tiền gấp và đưa tài khoản của bên thứ ba. |
 | `RC_REMOTE_SCREEN_TAKEOVER` | HARD_HOLD | 60 | Yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa, kèm kịch bản HARD. |

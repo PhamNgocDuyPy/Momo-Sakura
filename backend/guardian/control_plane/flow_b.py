@@ -1,4 +1,4 @@
-﻿"""FlowBOrchestrator: Untrusted_Content analysis (paste, OCR, QR, share).
+"""FlowBOrchestrator: Untrusted_Content analysis (paste, OCR, QR, share).
 
 Fixed order (design.md, Req 17.7): label_untrusted -> redact_pii_local -> scan_entities ->
 detect_hijack -> verify_vietqr_emvco (if QR) -> check_urls -> napas_name_inquiry_readonly (OCR) or
@@ -18,6 +18,7 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import ValidationError
@@ -31,7 +32,7 @@ from guardian.features.promo_checker import check_promo, parse_official_promos
 from guardian.features.shop_checker import check_listing, parse_reference_prices
 from guardian.llm.base import LLMClient, LLMResult
 from guardian.llm.circuit_breaker import CircuitBreaker
-from guardian.llm.mock_rules import mock_extract
+from guardian.llm.mock_rules import detect_cues, mock_extract, normalize
 from guardian.policy import mapping
 from guardian.policy.composer import ComposedVerdict, compose_verdict, ordered_reason_codes
 from guardian.policy.engine import RECIPIENT_RISK_TOOL, PolicyEngine
@@ -174,6 +175,7 @@ class FlowBOrchestrator:
         self._sandbox_clock: Clock = sandbox_clock or self._clock
         self._debug_enabled = debug_enabled
         self._breaker = breaker or CircuitBreaker(timeout_ms=llm_timeout_ms)
+        self.llm_health: dict[str, Any] = {"last_status": None, "last_at": None, "ok": 0, "failed": 0}
         self._runner = ToolRunner(
             {
                 "redact_pii_local": self._t_redact,
@@ -445,6 +447,9 @@ class FlowBOrchestrator:
         try:
             prefilter_outcome = await prefilter_task
             prefilter_score = float(prefilter_outcome.result or 0.0)
+            # Harness: deterministic scam signatures run on every check, whatever the LLM does.
+            fired = self._policy.apply_signatures(ctx, redacted)
+            ctx.trace.record("rule", "scam_signatures", "ok", {"fired": fired})
             stage2_ms = self._ms(started)
             await self._emit_stage2(ctx, on_stage2, qr, url_results, prefilter_score, risks, stage2_ms)
             llm_outcome = await llm_task if llm_task is not None else None
@@ -534,7 +539,12 @@ class FlowBOrchestrator:
         )
         self._stats.record(ctx.session_id, tier)
 
+        # Harness: deterministic cues are always added to the model's, so Calm Shield still turns on
+        # for "gấp / không được nói với ai" when the LLM misses them or is down.
         cues = list(extraction.manipulation_cues) if extraction else []
+        if redacted:
+            cues += [c for c in detect_cues(normalize(redacted)[1]) if c not in cues]
+        cues = cues[:6]
         trusted = [
             TrustedContactRef(name=c.name, phone=c.phone) for c in self._wallet.trusted_contacts()
         ]
@@ -596,7 +606,8 @@ class FlowBOrchestrator:
             provisional_tier=deterministic.final_tier.name,  # type: ignore[arg-type]
             provisional_reason_codes=ordered_reason_codes(deterministic)[:6],
             red_alert=(qr is not None and qr.result == QrResult.BAD_CRC)
-            or any(r.simo_hit for r in risks),
+            or any(r.simo_hit for r in risks)
+            or any(f.rule == "SIGNATURE" for f in ctx.floors),
             qr=QrVerifyResponse(**qr.to_dict()) if qr is not None else None,
             urls=[UrlReport(domain=u.domain, flags=sorted(u.flags)) for u in url_results],
             prefilter_score=min(1.0, max(0.0, prefilter_score)),
@@ -638,6 +649,10 @@ class FlowBOrchestrator:
                 extraction = value
             elif status == "OK":
                 status = str(getattr(inner, "status", "UNKNOWN"))
+        # Visible in /api/health so a silent model outage (bad schema, IAM, throttling) is noticed.
+        self.llm_health["last_status"] = "OK" if extraction is not None else status
+        self.llm_health["last_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.llm_health["ok" if extraction is not None else "failed"] += 1
         if extraction is None:
             ctx.trace.record("stage", "llm_fallback", "ok", {"cause": status})
             try:

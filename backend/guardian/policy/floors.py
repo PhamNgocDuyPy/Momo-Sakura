@@ -27,7 +27,7 @@ __all__ = [
 FloorRule = Literal[
     "R1", "R2", "R3", "R4", "R5", "R6", "TIER1", "URL", "MEMORY",
     "PLAYBOOK", "CUE", "F4", "F5", "COLD_START", "CONTEXT", "FAST_UNBLOCK",
-    "LLM_FALLBACK", "BASELINE",
+    "LLM_FALLBACK", "BASELINE", "SIGNATURE",
 ]  # fmt: skip
 RemovalReason = Literal["FAST_UNBLOCK", "CONTEXT_IN_STORE"]
 
