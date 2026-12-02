@@ -30,7 +30,7 @@ echo "==> Installing base system packages..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y \
-  python3-venv python3-pip curl git openssl ca-certificates gnupg \
+  python3-venv python3-pip curl git openssl ca-certificates gnupg zip \
   debian-keyring debian-archive-keyring apt-transport-https
 
 # 3. Node.js 20.x (required >= 18)
@@ -132,6 +132,20 @@ if [[ -z "${DOMAIN}" ]]; then
   DOMAIN="${PUBLIC_IP}.sslip.io"
 fi
 echo "==> Using domain: ${DOMAIN}"
+
+# 8b. Chrome extension package for this server, downloadable at https://<domain>/momo-guardian-extension.zip
+echo "==> Building Chrome extension for https://${DOMAIN}..."
+if (
+  cd "${APP_DIR}/extension"
+  npm ci || npm install
+  GUARDIAN_PUBLIC_URL="https://${DOMAIN}" npm run build
+  rm -f "${WEB_DEPLOY_DIR}/momo-guardian-extension.zip"
+  (cd dist && zip -qr "${WEB_DEPLOY_DIR}/momo-guardian-extension.zip" .)
+); then
+  chmod a+r "${WEB_DEPLOY_DIR}/momo-guardian-extension.zip"
+else
+  echo "WARNING: extension package failed; the web app is unaffected." >&2
+fi
 
 # 9. Configure systemd & Caddy
 sed \
