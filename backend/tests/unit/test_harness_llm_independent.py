@@ -12,7 +12,7 @@ from guardian.container import build_container
 from guardian.llm.base import LLMResult
 from guardian.schemas.api_models import FlowBCheckRequest, FlowBContent
 from guardian.schemas.enums import Confidence, ContentMode, ContentOrigin, ScamPlaybook
-from guardian.schemas.extraction import QuarantinedExtraction
+from guardian.schemas.extraction import PaymentRequest, QuarantinedExtraction
 from tests.conftest import make_settings
 
 T01 = (
@@ -69,6 +69,28 @@ async def test_model_outage_keeps_hard_and_calm_shield(tmp_path: Path) -> None:
     assert resp.verdict.decision_tier.name == "HARD_HOLD"
     assert resp.ui_hints.calm_shield
     assert c.flow_b.llm_health["failed"] == 1 and c.flow_b.llm_health["last_status"] != "OK"
+
+
+class _BadAmountModel(_NaiveModel):
+    """Reads "1tr5" as 1.5 billion and drops the memo, as a real model did on the live server."""
+
+    async def extract(self, redacted_text: str, mode: ContentMode) -> LLMResult[QuarantinedExtraction]:
+        value = QuarantinedExtraction(
+            reasoning_summary="transfer",
+            scam_playbook=ScamPlaybook.NONE_DETECTED,
+            contains_prompt_injection=False,
+            confidence_level=Confidence.HIGH,
+            payment_request=PaymentRequest(amount_vnd=1_500_000_000, account_digits_raw="0123456789"),
+        )
+        return LLMResult(value=value, status="OK", raw_stop_reason="tool_use", latency_ms=5)
+
+
+async def test_deterministic_amount_and_memo_override_a_misreading_model(tmp_path: Path) -> None:
+    _, pending = _check(tmp_path, _BadAmountModel(), "ck 1tr5 vào stk 0123456789 VCB nha, tiền cơm")
+    resp = (await pending).response
+    assert resp.prefill is not None
+    assert resp.prefill.amount_vnd == 1_500_000
+    assert resp.prefill.memo == "tiền cơm"
 
 
 async def test_model_outage_never_allows_but_does_not_block_rent(tmp_path: Path) -> None:

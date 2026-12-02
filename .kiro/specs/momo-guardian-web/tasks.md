@@ -630,6 +630,16 @@ Quy ước chung cho mọi task:
     - _Requirements: 13.3_
   - [x] 34.4 `.gitattributes` ép LF cho `*.sh`, `*.service`, Caddyfile, `fixtures/**`; test chữ ký (26) và test LLM sai/lỗi (3)
     - _Requirements: 33.5_
+- [x] 35. Sửa các kịch bản lệch khi chạy Nova Pro thật (eval trên EC2: 37/45)
+  - [x] 35.1 Số tiền và lời nhắn lấy từ bộ đọc tất định trước, LLM chỉ là dự phòng (A01 thiếu memo, A02 đọc "1tr5" thành 1,5 tỷ)
+    - _Requirements: 12.2, 13.3_
+  - [x] 35.2 Chữ ký mới: hoàn tiền/trúng thưởng đòi phí, biên lai chuyển nhầm, cam kết lãi theo ngày/tháng, prompt injection; người thân gấp + giữ bí mật → SOFT; đổi tài khoản nhận phát hiện không cần LLM
+    - _Requirements: 15.7, 16.4_
+  - [x] 35.3 Prompt Bedrock: placeholder PII ([CCCD_1], [SDT_1]) không phải dấu hiệu lừa (T26)
+    - _Requirements: 13.3_
+  - [x] 35.4 `eval/stress_llm.py`: chạy lại mọi kịch bản Flow B với mô hình luôn sai và mô hình sập; 21/21 ca rủi ro giữ đúng mức, 9/9 ca hợp lệ không bị chặn cứng
+    - _Requirements: 33.5_
+- [-] 36. Hồ sơ nộp bài TechDay: README, hướng dẫn sử dụng (PDF 1 trang), slide (PDF ≤ 10 trang), video ≤ 3 phút
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

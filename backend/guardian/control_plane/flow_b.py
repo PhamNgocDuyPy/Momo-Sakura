@@ -32,7 +32,8 @@ from guardian.features.promo_checker import check_promo, parse_official_promos
 from guardian.features.shop_checker import check_listing, parse_reference_prices
 from guardian.llm.base import LLMClient, LLMResult
 from guardian.llm.circuit_breaker import CircuitBreaker
-from guardian.llm.mock_rules import detect_cues, mock_extract, normalize
+from guardian.policy import signatures
+from guardian.llm.mock_rules import detect_cues, extract_memo, mock_extract, normalize, pick_amount
 from guardian.policy import mapping
 from guardian.policy.composer import ComposedVerdict, compose_verdict, ordered_reason_codes
 from guardian.policy.engine import RECIPIENT_RISK_TOOL, PolicyEngine
@@ -468,8 +469,11 @@ class FlowBOrchestrator:
         # 9. before_emit: extensions (F3/F4/F5), then the Flow B rules
         extensions = await self._apply_extensions(ctx, req, extraction, url_results, redacted)
         pr = extraction.payment_request if extraction else None
+        # The deterministic slang parser ("1tr5", "2 lít", "5 xị") wins over the LLM's number: a model
+        # can misread "1tr5" by three orders of magnitude, and the amount drives limits and prefill.
         amount = (
-            (pr.amount_vnd if pr else None)
+            pick_amount(*normalize(redacted))
+            or (pr.amount_vnd if pr else None)
             or (qr.fields.get("amount_vnd") if qr_valid and qr and qr.fields else None)
             or scan_amount
         )
@@ -481,6 +485,8 @@ class FlowBOrchestrator:
             amount_vnd=amount,
             total_24h_vnd=total_24h,
             risk=risks[0] if risks else None,
+            scanned_account_digits=accounts[0].digits if accounts else None,
+            text_requests_account_change=signatures.requests_account_change(redacted),
         )
         if len(ctx.floors) == 0:  # QR only and clean: baseline so the verdict is never empty
             self._add_floor(ctx, mapping.no_scam_signal_floor(), "BASELINE")
@@ -797,8 +803,9 @@ class FlowBOrchestrator:
             primary = _Account(str(linked.bank_bin), linked.account_number)
         if primary is None and not amount:
             return None
-        memo = None
-        if extraction is not None and extraction.payment_request is not None:
+        # Deterministic memo first ("tiền cơm", "nội dung: ..."), the LLM's grounded memo as fallback.
+        memo = extract_memo(*normalize(redacted), 25)
+        if memo is None and extraction is not None and extraction.payment_request is not None:
             memo = grounding.ground_string(extraction.payment_request.memo, redacted)
         bank_bin = primary.bank_bin if primary else None
         return Prefill(

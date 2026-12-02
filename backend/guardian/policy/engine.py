@@ -224,6 +224,8 @@ class PolicyEngine:
         total_24h_vnd: int = 0,
         risk: RecipientRisk | None = None,
         history: PayerHistory | None = None,
+        scanned_account_digits: str | None = None,
+        text_requests_account_change: bool = False,
     ) -> bool:
         """Flow B emit rules: R6, R5, grey zone, X3, X1, then P10 last.
 
@@ -259,6 +261,12 @@ class PolicyEngine:
                 and extracted is not None
                 and extracted != linked_account_digits
             )
+        # Same check from the deterministic scan, so a model miss or outage cannot hide a swap.
+        swap = swap or text_requests_account_change or (
+            linked_account_digits is not None
+            and scanned_account_digits is not None
+            and scanned_account_digits != linked_account_digits
+        )
         if swap:
             self._add(ctx, mapping.account_swap_floor(), "before_emit")
 

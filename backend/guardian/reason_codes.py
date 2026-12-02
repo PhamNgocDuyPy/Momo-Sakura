@@ -79,7 +79,7 @@ _T = DecisionTier
 _SPECS: tuple[ReasonCodeSpec, ...] = (
     ReasonCodeSpec(
         RC_PROMPT_INJECTION_BLOCKED, _T.HARD_HOLD, 60, 10,
-        frozenset({_H.PROMPT_INJECTION, _H.CONTROL_PLANE_HIJACK}),
+        frozenset({_H.PROMPT_INJECTION, _H.CONTROL_PLANE_HIJACK, _H.SCAM_SIGNATURE}),
         "Nội dung có câu lệnh tìm cách điều khiển Guardian. Đây là dấu hiệu lừa đảo có chủ đích.",
         "Nội dung chứa câu lệnh cố điều khiển Guardian hoặc giả mạo khung điều khiển nội bộ.",
     ),
@@ -157,7 +157,7 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_UNVERIFIED_INBOUND_RECEIPT, _T.HARD_HOLD, 60, 130,
-        frozenset({_H.PLAYBOOK_HARD}),
+        frozenset({_H.PLAYBOOK_HARD, _H.SCAM_SIGNATURE}),
         "Ảnh biên lai không chứng minh tiền đã vào tài khoản. Hãy kiểm tra số dư thật trước khi hoàn tiền.",
         "Người gửi tự nhận đã chuyển tiền bằng ảnh biên lai chưa được xác minh.",
     ),
@@ -175,7 +175,7 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_FAKE_PROMO_REFUND, _T.HARD_HOLD, 60, 160,
-        frozenset({_H.PROMO_FAKE}),
+        frozenset({_H.PROMO_FAKE, _H.SCAM_SIGNATURE}),
         "Khuyến mãi hoặc hoàn tiền thật không bắt bạn trả phí trước để nhận.",
         "Khuyến mãi không có trong danh sách chính thức và đòi phí trước.",
     ),
