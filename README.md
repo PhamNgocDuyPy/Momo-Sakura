@@ -80,7 +80,7 @@ backend/            FastAPI + Python
     api/            Router HTTP
     control_plane/  Flow A, Flow B, trợ lý, ToolRunner, grounding
     policy/         Policy_Engine R1–R6, mapping, composer, template tiếng Việt
-    llm/            MockLLM, Anthropic, OpenAI-compatible, Bedrock stub, circuit breaker
+    llm/            MockLLM, Anthropic, OpenAI-compatible, Amazon Bedrock (Nova), circuit breaker
     tools/          VietQR, PII, prefilter, URL, entity scanner, số tiền
     features/       Tính năng F2–F7 (danh bạ, chia bill, chi tiêu, hóa đơn, giá, khuyến mãi)
     providers/      Sandbox provider và đồng hồ
@@ -215,7 +215,7 @@ cd web; npm run e2e    # E2E: backend thật + bản build + Chrome thật, cầ
 
 | Bộ test | Kết quả gần nhất |
 |---|---|
-| Backend (unit, property Hypothesis, scenario, docs) | 642 pass |
+| Backend (unit, property Hypothesis, scenario, docs) | 682 pass |
 | Web (vitest) | 148 pass, `tsc` sạch, build OK |
 | Tiện ích Chrome (vitest) | 167 pass, `tsc` sạch, build OK |
 | Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
@@ -234,7 +234,7 @@ Với provider thật, đặt `GUARDIAN_DEBUG=true` để chạy được T22 v�
 | VietQR EMVCo + CRC-16 + fallback UTF-8 | Thật |
 | OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật (E2E chạy trong Chrome, không gọi mạng) |
 | Che PII, prefilter injection, kiểm tra URL heuristic | Thật |
-| CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định, Anthropic / OpenAI-compatible qua `.env`, Bedrock stub) |
+| CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định; Amazon Bedrock Nova khi deploy, xem `deploy/DEPLOY_AWS.md`; Anthropic / OpenAI-compatible qua `.env`) |
 | Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu, báo người thân qua `sms:` | Thật |
 | Lưu bền bộ đếm, Risk_Memory, sổ 24 giờ (SQLite) | Thật |
 | Tiện ích Chrome | Thật (E2E nạp `extension/dist` vào Chromium, chạy trên trang chat demo) |

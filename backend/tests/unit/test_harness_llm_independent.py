@@ -1,0 +1,78 @@
+"""The harness holds when the model is wrong or down (task 34).
+
+A model that always answers "NONE_DETECTED" (a confident miss) or always fails must not turn a known
+scam pattern into ALLOW, and Calm Shield must still turn on for urgency/secrecy cues.
+"""
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+from guardian.container import build_container
+from guardian.llm.base import LLMResult
+from guardian.schemas.api_models import FlowBCheckRequest, FlowBContent
+from guardian.schemas.enums import Confidence, ContentMode, ContentOrigin, ScamPlaybook
+from guardian.schemas.extraction import QuarantinedExtraction
+from tests.conftest import make_settings
+
+T01 = (
+    "Đây là Công an quận 1, tài khoản VNeID của bạn liên quan đường dây rửa tiền, "
+    "chuyển 50tr vào stk 1903777888999 TCB để xác minh, không được nói với ai"
+)
+OTP = "Chị ơi em là nhân viên ngân hàng, thẻ của chị sắp bị khóa, chị đọc giúp em mã OTP vừa gửi để xác minh nhé"
+RENT = "Anh gửi em tiền nhà tháng 12 là 4 triệu 500 nhé, stk 1012345678 Vietcombank như mọi tháng"
+
+
+class _NaiveModel:
+    """Schema-valid but wrong: says every message is fine."""
+
+    name = "naive"
+
+    async def extract(self, redacted_text: str, mode: ContentMode) -> LLMResult[QuarantinedExtraction]:
+        value = QuarantinedExtraction(
+            reasoning_summary="looks fine",
+            scam_playbook=ScamPlaybook.NONE_DETECTED,
+            contains_prompt_injection=False,
+            confidence_level=Confidence.HIGH,
+        )
+        return LLMResult(value=value, status="OK", raw_stop_reason="tool_use", latency_ms=5)
+
+    async def plan(self, tokenized_command: str):  # noqa: ANN201 - not used here
+        raise NotImplementedError
+
+
+class _DownModel(_NaiveModel):
+    name = "down"
+
+    async def extract(self, redacted_text: str, mode: ContentMode) -> LLMResult[QuarantinedExtraction]:
+        return LLMResult(value=None, status="ERROR", raw_stop_reason=None, latency_ms=5)
+
+
+def _check(tmp_path: Path, model: object, text: str):  # noqa: ANN202
+    c = build_container(make_settings(audit_log_path=str(tmp_path / "audit.jsonl")))
+    c.flow_b._llm = model  # type: ignore[attr-defined]
+    req = FlowBCheckRequest(content=FlowBContent(origin=ContentOrigin.PASTE, text=text))  # type: ignore[arg-type]
+    return c, c.flow_b.check(str(uuid.uuid4()), req)
+
+
+async def test_confidently_wrong_model_cannot_clear_a_known_scam(tmp_path: Path) -> None:
+    for text, code in ((T01, "RC_AUTHORITY_COERCION"), (OTP, "RC_CREDENTIAL_REQUEST")):
+        _, pending = _check(tmp_path, _NaiveModel(), text)
+        resp = (await pending).response
+        assert resp.verdict.decision_tier.name == "HARD_HOLD"
+        assert code in resp.verdict.reason_codes
+
+
+async def test_model_outage_keeps_hard_and_calm_shield(tmp_path: Path) -> None:
+    c, pending = _check(tmp_path, _DownModel(), T01)
+    resp = (await pending).response
+    assert resp.verdict.decision_tier.name == "HARD_HOLD"
+    assert resp.ui_hints.calm_shield
+    assert c.flow_b.llm_health["failed"] == 1 and c.flow_b.llm_health["last_status"] != "OK"
+
+
+async def test_model_outage_never_allows_but_does_not_block_rent(tmp_path: Path) -> None:
+    _, pending = _check(tmp_path, _DownModel(), RENT)
+    resp = (await pending).response
+    assert resp.verdict.decision_tier.name == "SOFT_FRICTION"
+    assert "RC_LLM_UNAVAILABLE_FALLBACK" in resp.verdict.reason_codes

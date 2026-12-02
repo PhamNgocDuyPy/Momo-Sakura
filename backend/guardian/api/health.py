@@ -29,6 +29,10 @@ async def health(
         "audit": container.audit.health,
         # "memory" = state is lost on restart; "ok"/"degraded" = SQLite at STORE_DB_PATH.
         "store": container.store_db.health if container.store_db is not None else "memory",
+        # Last Flow B model call since start: "OK", or the failure (ERROR, TIMEOUT, INVALID_SCHEMA...).
+        "llm_last_status": container.flow_b.llm_health["last_status"],
+        "llm_calls_ok": container.flow_b.llm_health["ok"],
+        "llm_calls_failed": container.flow_b.llm_health["failed"],
         "status": "ok",
         "llm_provider": settings.llm_provider,
         "llm_model": _llm_model(settings),

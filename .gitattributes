@@ -1,0 +1,6 @@
+# Files that must keep LF on every OS. Windows checkouts with core.autocrlf=true otherwise turn them
+# into CRLF, which breaks bash on EC2 (setup_ec2.sh) and the byte-exact fixture regeneration test.
+*.sh               text eol=lf
+*.service          text eol=lf
+deploy/Caddyfile*  text eol=lf
+fixtures/**        text eol=lf

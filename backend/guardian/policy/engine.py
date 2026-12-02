@@ -13,7 +13,7 @@ from typing import Any
 
 from guardian.control_plane.session import RequestContext
 from guardian.control_plane.tool_runner import ALLOWED_TOOLS, Abort, Allow, ToolNotAllowed
-from guardian.policy import mapping
+from guardian.policy import mapping, signatures
 from guardian.policy.floors import Floor
 from guardian.providers.base import PayerHistory, RecipientRisk, WalletDataProvider
 from guardian.schemas.enums import DecisionTier, QrResult, ScamPlaybook, SourceIntegrity, StopCode
@@ -188,6 +188,17 @@ class PolicyEngine:
             self._add(ctx, floor, "after_call")
         for floor in mapping.cue_floors(extraction):
             self._add(ctx, floor, "after_call")
+
+    def apply_signatures(self, ctx: RequestContext, redacted_text: str) -> list[str]:
+        """Deterministic scam signatures (policy/signatures.py), applied on every Flow B check.
+
+        Independent of the LLM outcome, so a scam the model misses, or a model outage, cannot turn a
+        known scam pattern into ALLOW. Returns the names of the signatures that fired.
+        """
+        hits = signatures.scan(redacted_text)
+        for hit in hits:
+            self._add(ctx, hit.floor, "after_call")
+        return [h.name for h in hits]
 
     def apply_fallback_heuristic(self, ctx: RequestContext, extraction: QuarantinedExtraction) -> None:
         """Keyword heuristic used when the LLM timed out, failed or was blocked.

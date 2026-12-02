@@ -75,6 +75,27 @@ Kết quả HARD_HOLD luôn có nút gọi và nhắn, kể cả khi Calm Shield
 
 **Code:** backend `guardian/control_plane/flow_a.py`, web `pages/TransferPage.tsx`, `components/transfer/*`.
 
+## 3b. Harness: AI không phải lớp bảo vệ duy nhất
+
+Mỗi lần kiểm tra tin, ba lớp chạy cùng lúc và mức cuối là mức cao nhất của cả ba:
+
+1. **Chữ ký lừa đảo tất định** (`guardian/policy/signatures.py`): chạy trên văn bản đã che thông tin cá nhân, không phụ thuộc AI. Mỗi chữ ký cần đủ hai phần, kiểu lừa và một yêu cầu cụ thể về tiền hoặc mã, nên câu chỉ nhắc "công an" hay "bệnh viện" không bị chặn.
+
+   | Chữ ký | Ví dụ | Mức |
+   |---|---|---|
+   | Xin mã OTP, mật khẩu, CVV | "đọc giúp em mã OTP để xác minh" | HARD (`RC_CREDENTIAL_REQUEST`) |
+   | Mạo danh cơ quan + đòi tiền/mã | "Chi cục thuế… nộp phạt 2 triệu" | HARD |
+   | Người thân cấp cứu + tài khoản người khác | "chuyển gấp vào tài khoản bác sĩ" | HARD |
+   | Việc online đòi nạp trước | "cộng tác viên… nạp trước 500k" | HARD |
+   | Bưu điện, shipper đòi phí | "phí kiểm hàng 30k" | HARD |
+   | Đầu tư cam kết lãi | "lãi 5% mỗi ngày, không lỗ" | HARD |
+   | Ứng dụng điều khiển từ xa | "cài AnyDesk… tài khoản ngân hàng" | HARD |
+   | Link tên miền rẻ tiền + đe dọa/đòi tiền | "cắt điện… thanh toán tại evn-thanhtoan.vip" | HARD |
+2. **Amazon Nova (Quarantined LLM):** phân loại các kiểu lừa mới mà chữ ký chưa có. Nova chỉ được tăng mức rủi ro, không bao giờ hạ được.
+3. **Kiểm tra dữ liệu:** QR, SIMO, tài khoản mule, bộ nhớ rủi ro 24 giờ.
+
+Khi Nova lỗi (quá giờ, sai schema, mất quyền IAM), chữ ký vẫn chặn được tin lừa đã biết và Calm Shield vẫn bật. Tin bình thường thành "Cần kiểm tra thêm", không bao giờ là "Chưa thấy dấu hiệu bất thường". `/api/health` báo `llm_last_status`, `llm_calls_ok` và `llm_calls_failed` để biết khi model lỗi ngầm.
+
 ## 4. Trợ lý bằng lệnh
 
 Người dùng gõ vào ô lệnh trong popup. Lệnh đi tới Planner, và Planner chỉ được trả về một ý định có cấu trúc.
