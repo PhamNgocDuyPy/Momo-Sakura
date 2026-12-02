@@ -475,7 +475,10 @@ async function main() {
       await tierEl.waitFor({ timeout: 30_000 });
       const tier = await tierEl.getAttribute("data-tier");
       expect(tier === "HARD_HOLD", `extension verdict ${tier}`);
-      expect(await page.getByText("Tôi sẽ xác minh trước").first().isVisible(), "primary action missing");
+      // The action bar animates in after the verdict, so wait for it instead of sampling once.
+      const primary = page.getByText("Tôi sẽ xác minh trước").first();
+      const shown = await primary.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false);
+      expect(shown, "primary action missing");
     } finally {
       await ctx.close();
     }

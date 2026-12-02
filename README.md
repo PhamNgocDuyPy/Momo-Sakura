@@ -1,281 +1,157 @@
-# MoMo Guardian – Trợ lý Thanh toán An toàn
+# MoMo Guardian – Trợ lý thanh toán có lá chắn chống lừa đảo
 
-Trợ lý thanh toán và mua sắm có lớp chống lừa đảo APP (Authorized Push Payment) tích hợp sẵn, dự thi **MoMo TechDay 2026** (hạng mục AI Payment Assistant & Anti-Fraud).
+Bài dự thi **MoMo TechDay 2026**, hạng mục AI Payment Assistant & Anti-Fraud.
 
-Người dùng không phải mở "ứng dụng chống lừa đảo". Họ dùng Guardian để chuyển tiền, chia hóa đơn, hỏi chi tiêu, kiểm tra khuyến mãi; lớp an toàn chạy bên dưới mọi thao tác đó.
+MoMo Guardian là trợ lý chuyển tiền và mua sắm. Người dùng dán tin nhắn là có form chuyển tiền, gõ "chuyển 200k cho Lan" là xong, hỏi "tháng này cà phê hết bao nhiêu" là có biểu đồ. Bên dưới mọi thao tác đó là lớp chống lừa đảo "người dùng tự tay chuyển tiền" (APP fraud): tin giả công an, người thân vay gấp, xin mã OTP, shipper đòi phí, QR bị sửa, tài khoản trung gian.
 
-> **Trạng thái:** bản trình diễn dùng được end-to-end trên web và tiện ích Chrome. Dữ liệu SIMO, GNN, NAPAS và ví là **sandbox**. LLM mặc định là `MockLLM` (luật từ khóa), xem [Bật LLM thật](#bật-llm-thật).
+- **Sản phẩm chạy thật:** https://54.210.32.190.sslip.io/ (không cần đăng nhập; LLM là Amazon Nova Pro trên AWS Bedrock)
+- **Trang chat thử tiện ích Chrome:** https://54.210.32.190.sslip.io/demo-chat.html
+- Dữ liệu ví, danh bạ, SIMO, mule là **sandbox**, ứng dụng không chuyển tiền thật.
 
 ## Mục lục
-- [Điểm nổi bật](#điểm-nổi-bật)
-- [Kiến trúc](#kiến-trúc)
-- [Cấu trúc repo](#cấu-trúc-repo)
-- [Cài đặt và chạy](#cài-đặt-và-chạy)
-- [Kịch bản trình diễn](#kịch-bản-trình-diễn)
-- [Tiện ích Chrome](#tiện-ích-chrome)
-- [Bật LLM thật](#bật-llm-thật)
-- [Kiểm thử và eval](#kiểm-thử-và-eval)
-- [Thật hay sandbox](#thật-hay-sandbox)
-- [Bất biến bảo mật](#bất-biến-bảo-mật)
-- [Giới hạn và lộ trình](#giới-hạn-và-lộ-trình)
-- [Tài liệu](#tài-liệu)
+- [Cách chạy](#cách-chạy)
+- [Công nghệ](#công-nghệ)
+- [Tài sản có sẵn](#tài-sản-có-sẵn)
+- [Thư viện mã nguồn mở](#thư-viện-mã-nguồn-mở)
+- [Công cụ AI đã dùng](#công-cụ-ai-đã-dùng)
+- [Kết quả kiểm thử](#kết-quả-kiểm-thử)
 
-## Điểm nổi bật
+## Cách chạy
 
-**Trợ lý thanh toán (F1–F7)**
-| | Tính năng | Ví dụ |
-|---|---|---|
-| F1 | Dán là chuyển | Dán "ck t 2 lít vào stk 0123456789 VCB nha, tiền cơm" → form chuyển 200.000 đ điền sẵn |
-| F2 | Lệnh bằng câu nói | "chuyển 200k cho Minh tiền cà phê" → tìm trong danh bạ, trùng tên thì hỏi lại |
-| F3 | Chia hóa đơn | Chụp hóa đơn → tách món → mã VietQR cho từng người, tổng không lệch 1 đồng |
-| F4 | Mua sắm an toàn | Bài rao rẻ hơn ≥ 40% giá tham chiếu → cảnh báo, gợi ý COD / kênh có bảo vệ người mua |
-| F5 | Khuyến mãi thật hay giả | "MoMo tặng 500k, đóng phí 50k" → đối chiếu danh sách khuyến mãi chính thức |
-| F6 | Hỏi chi tiêu | "tháng này cà phê hết bao nhiêu?" → con số tính tất định + biểu đồ |
-| F7 | Hóa đơn bất thường | Tiền điện tăng ≥ 30% so với trung bình 3 tháng, gói sắp gia hạn, gói lâu không dùng |
-
-**Lớp an toàn (theo spec v2.1)**
-- **Flow A – cổng thanh toán không dùng LLM:** SIMO, GNN mule, tốc độ nhận tiền, chia nhỏ giao dịch theo Thông tư 50, bộ nhớ rủi ro. Đo được dưới 200 ms.
-- **Flow B – kiểm tra nội dung:** che PII cục bộ (Luật 91/2025) → bộ lọc injection CPU → Quarantined LLM chỉ xuất enum/số → Policy_Engine R1–R6 tất định. Hiển thị theo từng tầng (Stage 1 < 100 ms, Stage 2 < 250 ms, cầu chì 4.000 ms).
-- **VietQR:** kiểm TLV EMVCo, CRC-16/CCITT-FALSE, fallback độ dài UTF-8 cho Tag 62, chặn QR bị sửa.
-- **Trung thực:** không bao giờ hiện "100% an toàn"; người nhận lần đầu không có ngữ cảnh → hỏi ngữ cảnh 1 chạm.
-- **Calm Shield:** chữ lớn, nút "Tạm dừng & xác minh", đếm ngược, đọc cảnh báo bằng giọng tiếng Việt, gọi hotline.
-- **Tiện ích Chrome:** bong bóng Guardian nổi trên Zalo Web, Messenger, Facebook; chạm một lần là quét khung chat đang mở.
-
-## Kiến trúc
-
-```mermaid
-flowchart TB
-  subgraph Client["Client"]
-    W["Web mobile-first<br/>Dashboard · Bong bóng Guardian · Màn chuyển tiền"]
-    X["Tiện ích Chrome<br/>Bong bóng trên Zalo/Messenger · Tự động bảo vệ"]
-  end
-  subgraph API["Backend FastAPI – Control Plane"]
-    DET["Tất định: VietQR · che PII (R1) · prefilter · URL"]
-    PL["Planner LLM<br/>lệnh người dùng (tin cậy)"]
-    QL["Quarantined LLM<br/>nội dung dán/OCR (không tin cậy, không tool)"]
-    POL["Policy_Engine R1–R6 + VerdictComposer (template)"]
-    FA["Flow A gate – không LLM"]
-    RM[("Risk_Memory 24h")]
-    PROV["RiskDataProvider / WalletDataProvider<br/>(Sandbox)"]
-    AUD[("audit.jsonl")]
-  end
-  W --> DET --> QL --> POL
-  X --> DET
-  W --> PL --> POL
-  W --> FA
-  POL --> RM --> FA
-  FA --> PROV
-  POL --> PROV
-  POL --> AUD
-  FA --> AUD
-```
-
-Sơ đồ chi tiết từng luồng, bảng thuật ngữ và đầu vào / đầu ra của người dùng nằm trong [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md).
-
-## Cấu trúc repo
-
-```
-backend/            FastAPI + Python
-  guardian/
-    api/            Router HTTP
-    control_plane/  Flow A, Flow B, trợ lý, ToolRunner, grounding
-    policy/         Policy_Engine R1–R6, mapping, composer, template tiếng Việt
-    llm/            MockLLM, Anthropic, OpenAI-compatible, Amazon Bedrock (Nova), circuit breaker
-    tools/          VietQR, PII, prefilter, URL, entity scanner, số tiền
-    features/       Tính năng F2–F7 (danh bạ, chia bill, chi tiêu, hóa đơn, giá, khuyến mãi)
-    providers/      Sandbox provider và đồng hồ
-    schemas/        Pydantic (extra="forbid")
-    stores/         Risk_Memory, audit, ledger, shield stats (SQLite tùy chọn qua STORE_DB_PATH)
-    reason_codes.py Registry duy nhất cho mọi mã RC_*
-  eval/             Eval harness pass^k
-  tests/            unit, property (Hypothesis), scenarios, docs
-web/                Vite + React + TypeScript + Tailwind
-extension/          Tiện ích Chrome Manifest V3
-fixtures/           Dữ liệu sandbox, mẫu QR, kịch bản T01–T31 và A01–A14
-docs/               Luồng, thuật ngữ, đầu vào/đầu ra người dùng
-.kiro/specs/        Requirements, design, tasks của dự án
-```
-
-## Cài đặt và chạy
-
-**Yêu cầu:** Python 3.11+, Node.js 18+, Windows PowerShell (dùng `;` thay `&&` trong PowerShell 5). Trên macOS/Linux thay `.venv\Scripts\` bằng `.venv/bin/`.
+**Yêu cầu:** Python 3.11+, Node.js 18+. Lệnh dưới đây cho Windows PowerShell; trên macOS/Linux thay `.venv\Scripts\` bằng `.venv/bin/`.
 
 ```powershell
-# Backend
+# 1. Backend (FastAPI) – cửa sổ 1
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-Copy-Item ..\.env.example .env
+Copy-Item ..\.env.example .env          # mặc định LLM_PROVIDER=mock, không cần khóa API
+uvicorn guardian.main:app --port 8000
 
-# Web
-cd ..\web
+# 2. Web (React) – cửa sổ 2
+cd web
 npm install
-Copy-Item .env.example .env
+npm run dev                              # mở http://localhost:5173
 
-# Tiện ích Chrome (tùy chọn)
-cd ..\extension
+# 3. Tiện ích Chrome (tùy chọn)
+cd extension
 npm install
 npm run build
 ```
 
-Chạy trong hai cửa sổ riêng:
+Nạp tiện ích: `chrome://extensions` → bật **Developer mode** → **Load unpacked** → chọn `extension/dist`. Mở http://localhost:5173/demo-chat.html và chạm bong bóng Guardian. Tiện ích mặc định gọi `http://localhost:8000`; đổi địa chỉ backend trong trang Tùy chọn của tiện ích.
+
+**Dùng LLM thật:** đặt trong `backend/.env` rồi khởi động lại backend.
+
+```
+LLM_PROVIDER=bedrock                      # hoặc anthropic / openai_compat
+BEDROCK_MODEL_ID=us.amazon.nova-pro-v1:0
+BEDROCK_REGION=us-east-1
+```
+
+**Triển khai lên AWS EC2** (Caddy HTTPS + systemd + Bedrock qua IAM role): `sudo bash deploy/setup_ec2.sh`, chi tiết ở [deploy/DEPLOY_AWS.md](deploy/DEPLOY_AWS.md).
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Backend | Python 3.11, FastAPI, Pydantic v2 (schema `extra="forbid"`), SQLite (lưu bền tùy chọn) |
+| AI | Amazon Nova Pro qua AWS Bedrock (Converse API, tool use, `temperature=0`); có sẵn client Anthropic và OpenAI-compatible; `MockLLM` để kiểm thử không tốn phí |
+| Web | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts; PWA mobile-first |
+| Tiện ích | Chrome Manifest V3, React, offscreen document cho OCR |
+| OCR và QR | tesseract.js (tiếng Việt, chạy trên thiết bị), jsQR; kiểm VietQR EMVCo TLV + CRC-16/CCITT-FALSE |
+| Hạ tầng | AWS EC2, Caddy (HTTPS tự động), systemd |
+
+**Kiến trúc an toàn:** LLM không bao giờ tự quyết định chặn hay cho qua.
+
+1. **Che dữ liệu cá nhân trước:** CCCD, số điện thoại, OTP, tên được thay bằng `[CCCD_1]`, `[SDT_1]`… ngay trên máy chủ, rồi mới gửi cho LLM.
+2. **LLM bị cách ly:** nội dung dán/ảnh/QR đi vào "Quarantined LLM" không có công cụ, chỉ được trả về nhãn và số theo schema. Lệnh của người dùng đi vào Planner riêng.
+3. **Luật cố định quyết định:** Policy Engine ghép kết quả từ VietQR, danh sách SIMO/mule, chữ ký lừa đảo và nhãn LLM. Chữ ký lừa đảo chạy ở mọi lần kiểm tra, nên khi LLM đoán sai hoặc sập, tin lừa đã biết vẫn bị giữ. LLM chỉ có thể nâng mức cảnh báo, không hạ được.
+4. **Cổng chuyển tiền (Flow A) không dùng LLM**, trả kết quả dưới 200 ms.
+
+Mô tả từng tính năng: [docs/FEATURES.md](docs/FEATURES.md). Luồng và thuật ngữ: [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md).
+
+## Tài sản có sẵn
+
+| Tài sản | Nguồn | Giấy phép |
+|---|---|---|
+| Phông Be Vietnam Pro | Google Fonts qua `@fontsource/be-vietnam-pro` | SIL OFL 1.1 |
+| Dữ liệu nhận dạng tiếng Việt `web/public/tessdata/vie.traineddata.gz` | tesseract-ocr/tessdata_fast | Apache 2.0 |
+| Biểu tượng ứng dụng và tiện ích (`web/public/icons`, `extension/public/icons`) | Nhóm tự vẽ | Thuộc nhóm |
+| Màu và nhận diện MoMo (#A50064) | Tham khảo nhận diện công khai của MoMo, chỉ dùng cho bài thi | – |
+| Dữ liệu sandbox: ví, danh bạ, hóa đơn, SIMO, mule, giá tham chiếu, khuyến mãi (`fixtures/`) | Nhóm tự tạo, dữ liệu giả | Thuộc nhóm |
+| 45 kịch bản kiểm thử T01–T31, A01–A14 (`fixtures/scenarios`) | Nhóm viết dựa trên các kiểu lừa đảo được báo chí, Bộ Công an cảnh báo | Thuộc nhóm |
+| Nhạc nền video demo "House Vibez" | Mixkit | Mixkit Free License |
+
+## Thư viện mã nguồn mở
+
+| Thư viện | Dùng cho | Giấy phép |
+|---|---|---|
+| FastAPI, Uvicorn | API backend | MIT, BSD-3 |
+| Pydantic, pydantic-settings | Schema và cấu hình | MIT |
+| httpx | Gọi HTTP, chạy eval | BSD-3 |
+| boto3 | AWS Bedrock (Amazon Nova) | Apache 2.0 |
+| anthropic | Client LLM dự phòng | MIT |
+| pytest, pytest-asyncio, Hypothesis | Kiểm thử, kiểm thử thuộc tính | MIT, Apache 2.0, MPL 2.0 |
+| React, React DOM, React Router | Giao diện web và tiện ích | MIT |
+| Vite, TypeScript, Tailwind CSS, PostCSS, Autoprefixer | Build và style | MIT, Apache 2.0 |
+| Framer Motion | Chuyển động | MIT |
+| Recharts | Biểu đồ chi tiêu | MIT |
+| tesseract.js, tesseract.js-core, @tesseract.js-data/vie | OCR trên thiết bị | Apache 2.0 |
+| jsQR | Đọc mã QR từ ảnh | Apache 2.0 |
+| qrcode | Tạo mã VietQR khi chia hóa đơn | MIT |
+| Vitest, Testing Library, jsdom, fast-check | Kiểm thử web và tiện ích | MIT |
+| Playwright (playwright-core) | Kiểm thử end-to-end trên Chrome thật | Apache 2.0 |
+| Caddy | HTTPS trên EC2 | Apache 2.0 |
+
+## Công cụ AI đã dùng
+
+| Công cụ | Dùng để |
+|---|---|
+| **Kiro** (IDE agentic, model Claude) | Viết spec (requirements, design, tasks ở `.kiro/specs/`), sinh và sửa mã, viết test, rà soát UI qua ảnh chụp, viết tài liệu, dựng video demo |
+| **Claude Code** | Hỗ trợ viết mã theo hướng dẫn ở [CLAUDE.md](CLAUDE.md) |
+| **Amazon Nova Pro** (AWS Bedrock) | Chạy trong sản phẩm: đọc tin nhắn đã che dữ liệu cá nhân, phân loại kiểu lừa đảo, hiểu lệnh chuyển tiền |
+| **VieNeu-TTS** | Giọng đọc tiếng Việt cho video demo (chạy cục bộ) |
+| **faster-whisper** | Kiểm tra phát âm giọng đọc video (nghe lại và so với kịch bản) |
+
+Mọi mã do AI sinh ra đều qua kiểm thử tự động bên dưới trước khi commit.
+
+## Kết quả kiểm thử
+
+Chạy từ thư mục gốc, mỗi lệnh chạy một lần rồi thoát:
 
 ```powershell
-# Cửa sổ 1 – backend. Chạy từ trong thư mục backend/, một tiến trình. Với STORE_DB_PATH (có sẵn trong .env.example),
-# bộ đếm Lá chắn, Risk_Memory và sổ 24 giờ lưu ở var/guardian.db nên khởi động lại không mất.
-cd backend
-.\.venv\Scripts\Activate.ps1
-uvicorn guardian.main:app --port 8000
-
-# Cửa sổ 2 – web (proxy /api -> http://localhost:8000)
-cd web
-npm run dev
-```
-
-Mở địa chỉ Vite in ra (mặc định http://localhost:5173). Giao diện co giãn: một cột trên điện thoại, hai cột trên tablet và desktop, popup thành hộp thoại giữa màn hình. Kiểm tra backend: `GET http://localhost:8000/api/health`.
-
-OCR chạy offline: `npm install`/`npm run build` tự chép worker và core của tesseract vào `web/public/tesseract` (`scripts/copy-ocr-assets.mjs`); dữ liệu tiếng Việt `web/public/tessdata/vie.traineddata.gz` có sẵn trong repo.
-
-Ảnh chụp màn hình UI để rà soát: `cd web; node scripts/screenshots.mjs` và `cd extension; node scripts/screenshots.mjs` (cần Chrome cài sẵn; ảnh ghi vào `web/screenshots`, `extension/screenshots`, không commit).
-
-**Kiro không hỏi trước khi chạy lệnh (tùy chọn):** chép file quyền mẫu vào cấu hình người dùng:
-```powershell
-Copy-Item .kiro\permissions.example.yaml $HOME\.kiro\settings\permissions.yaml
-```
-
-Không commit `.env`. Khi thêm biến cấu hình, cập nhật `.env.example`.
-
-## Kịch bản trình diễn
-
-1. **Dashboard:** chi tiêu theo danh mục, ngân sách, hóa đơn, cảnh báo F7, thẻ "Lá chắn".
-2. **Bong bóng Guardian → "Dán & kiểm tra":** sao chép tin nhắn rồi chạm một lần.
-   - Tin giả công an (T01) → thẻ đỏ HARD_HOLD, Calm Shield, nút gọi tổng đài / người thân và "Nhắn cho Mẹ gọi lại cho bạn" (tin nhắn soạn sẵn, không kèm nội dung tin lừa).
-   - "Chuyển gấp cho em 100k đi chị, em vừa mới đổi tài khoản…" → thẻ vàng, câu hỏi "gọi lại qua số cũ", chờ 30 giây.
-   - "ck t 2 lít vào stk … VCB nha, tiền cơm" → "Chuyển ngay" mở form điền sẵn rồi qua Flow A.
-3. **Màn chuyển tiền:** chuyển cho tài khoản mule → HARD_HOLD dưới 200 ms kèm "Mở chặn nhanh"; ba lần 9,8 triệu → cảnh báo chia nhỏ; người nhận mới → 4 nút hỏi ngữ cảnh.
-4. **Ô lệnh:** "chuyển 200k cho Lan" → hỏi chọn Lan nào; "tháng này cà phê hết bao nhiêu?" → câu trả lời + biểu đồ.
-5. **Trang `/demo`:** chạy từng kịch bản hoặc "Chạy tất cả" (không tính vào thẻ Lá chắn). Ô "Kịch bản demo" trên dashboard mặc định ẩn để app giống sản phẩm thật; mở `/?demo=1` (hoặc vào `/demo`) để hiện, `/?demo=0` để ẩn.
-6. **Tiện ích Chrome trên `/demo-chat.html`:** chạm bong bóng → lớp quét phủ lên khung chat; bật "Tự động bảo vệ" rồi bấm "Mô phỏng tin nhắn mới".
-
-## Tiện ích Chrome
-
-Thư mục `extension/` (Manifest V3) đưa bong bóng Guardian lên Zalo Web, Messenger, Facebook, Telegram Web và localhost; trang khác dùng menu chuột phải hoặc **Alt+G**.
-
-- **Chạm bong bóng khi không bôi đen:** đọc khung hội thoại đang mở (tối đa 15 tin gần nhất, bỏ thanh bên, menu, ô nhập) và cho xem lại "Guardian đã đọc N tin nhắn".
-- **Bôi đen rồi chạm / chuột phải / Alt+G:** kiểm tra đúng đoạn đã chọn.
-- **Tự động bảo vệ** (mặc định tắt, bật theo từng tên miền): chấm điểm tin nhắn mới ngay trong trình duyệt, gắn nhãn "Guardian: nên kiểm tra"; chỉ khi chạm nhãn nội dung mới được gửi đi.
-- **Quét màn hình (Alt+Shift+G hoặc menu chuột phải "Quét ảnh màn hình bằng MoMo Guardian", hoặc bấm biểu tượng tiện ích):** chụp tab đang xem, OCR tiếng Việt và đọc mã QR ngay trong tiện ích (offscreen document, tesseract.js + jsQR), chỉ gửi văn bản đã trích ra. Quyền `<all_urls>` là tùy chọn, chỉ xin khi người dùng bật.
-- **Kết quả:** SOFT/HARD có nút chính "Tôi sẽ xác minh trước" trên thanh thao tác cố định; mã lý do (RC_…) nằm trong "Chi tiết kỹ thuật".
-- Gọi backend từ service worker; session id và địa chỉ backend lưu trong `chrome.storage.local`.
-
-Cài: `cd extension; npm install; npm run build`, rồi `chrome://extensions` → bật Developer mode → **Load unpacked** → chọn `extension/dist`. Chạy backend và web, mở http://localhost:5173/demo-chat.html. Chi tiết: [extension/README.md](extension/README.md).
-
-## Bật LLM thật
-
-Mặc định `LLM_PROVIDER=mock`: `MockLLM` là bộ luật từ khóa phục vụ kịch bản kiểm thử, không hiểu ngôn ngữ tự do, nên tin nhắn viết kiểu lạ có thể bị bỏ sót hoặc chỉ bị đánh dấu "đáng ngờ chung chung". Các lớp tất định (QR, SIMO/GNN sandbox, URL, che PII, Policy_Engine) vẫn chạy như nhau ở mọi chế độ.
-
-Sửa `backend/.env` rồi **khởi động lại uvicorn** (backend không tự nạp lại `.env`); kiểm tra `llm_provider` và `llm_model` ở `/api/health`.
-
-**Anthropic**
-```
-LLM_PROVIDER=anthropic
-ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-haiku-4-5
-```
-
-**API tương thích OpenAI** (OpenCode, Gemini, DeepSeek, …)
-```
-LLM_PROVIDER=openai_compat
-OPENAI_COMPAT_BASE_URL=https://opencode.ai/inference/openai/v1
-OPENAI_COMPAT_API_KEY=<khóa của bạn>
-OPENAI_COMPAT_MODEL=<tên model>
-OPENAI_COMPAT_JSON_MODE=json_schema
-```
-- `OPENAI_COMPAT_JSON_MODE`: `json_schema` (mặc định), `tools` hoặc `json_object`. Nhà cung cấp báo lỗi 400 thì thử chế độ kế tiếp. Đầu ra luôn được kiểm lại bằng Pydantic; sai schema → `UNKNOWN_SUSPICIOUS` (tối đa SOFT).
-- **OpenCode:** model có hậu tố `-free` chỉ chạy bên trong app OpenCode; gọi từ ứng dụng khác trả `429 FreeUsageLimitError`. Dùng model trả phí có credit hoặc gói OpenCode Go.
-- **Google Gemini** (`https://generativelanguage.googleapis.com/v1beta/openai`): chọn Flash hoặc Flash-Lite để kịp cầu chì.
-- **DeepSeek** (`https://api.deepseek.com`): thường dùng `json_object`.
-
-Chọn model nhanh: cầu chì cắt sau `LLM_TIMEOUT_MS=4000` ms, quá hạn thì rơi về heuristic dự phòng (tối đa SOFT_FRICTION). Thiếu biến bắt buộc của provider đã chọn thì backend từ chối khởi động.
-
-**Quyền riêng tư:** theo R1 chỉ văn bản đã che PII (CCCD, CMND, SĐT, OTP, tên) rời khỏi máy; OCR chạy trên thiết bị. Gói miễn phí của nhiều nhà cung cấp có thể dùng dữ liệu để huấn luyện, không dùng dữ liệu thật với các gói đó.
-
-## Kiểm thử và eval
-
-Chạy một lần, không watcher:
-
-```powershell
-cd backend; .venv\Scripts\python.exe -m pytest -q
-cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 5 --k 3   # ghi eval_report.md
+cd backend; .venv\Scripts\python.exe -m pytest -q                       # unit, property, kịch bản
+cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 3 --k 3   # 45 kịch bản, ghi eval_report.md
+cd backend; .venv\Scripts\python.exe -m eval.stress_llm                 # LLM luôn sai / LLM sập
 cd web; npx vitest --run; npx tsc --noEmit
 cd extension; npx vitest --run; npx tsc --noEmit
-cd web; npm run e2e    # E2E: backend thật + bản build + Chrome thật, cần cổng 8000 trống
+cd web; npm run e2e                                                     # Chrome thật, cần cổng 8000 trống
 ```
 
-| Bộ test | Kết quả gần nhất |
+| Bộ kiểm thử | Kết quả |
 |---|---|
-| Backend (unit, property Hypothesis, scenario, docs) | 682 pass |
-| Web (vitest) | 148 pass, `tsc` sạch, build OK |
-| Tiện ích Chrome (vitest) | 167 pass, `tsc` sạch, build OK |
-| Eval pass^3, 45 kịch bản (T01–T31, A01–A14), MockLLM | 100% ở mọi nhóm |
-| **E2E** (15 hành trình: dán một chạm, OCR ảnh, QR, Flow A, lệnh, lưu bền qua khởi động lại, responsive, bàn phím, tiện ích nạp thật) | **15/15 đạt** |
+| Backend: unit, property (Hypothesis), kịch bản, tài liệu | 694/694 đạt |
+| Web (Vitest) | 148/148 đạt, `tsc` sạch |
+| Tiện ích Chrome (Vitest) | 167/167 đạt, `tsc` sạch |
+| Eval 45 kịch bản, pass^3 (3 lần chạy đều đúng), MockLLM | 100% ở cả 5 nhóm |
+| Stress: LLM luôn trả lời "an toàn" | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
+| Stress: LLM sập | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
+| End-to-end trên Chrome thật (web build + backend + tiện ích nạp thật) | 15/15 hành trình đạt |
+| Eval với Amazon Nova Pro trên EC2, trước bản sửa harness | 37/45 (82,2%), xem ghi chú bên dưới |
 
-Chi tiết từng bước E2E, yêu cầu chạy và các lỗi E2E đã bắt: [docs/TESTING.md](docs/TESTING.md). Đánh giá mức sẵn sàng so với định hướng "trợ lý thanh toán AI": [docs/READINESS.md](docs/READINESS.md).
+**Ghi chú về Nova Pro:** lần chạy eval trên EC2 trước bản sửa lệch 8 kịch bản, ví dụ Nova đọc "1tr5" thành 1,5 tỷ, bỏ sót lời nhắn "tiền cơm", coi `[CCCD_1]` là dấu hiệu rủi ro. Bản sửa đã đưa số tiền và lời nhắn về bộ đọc cố định, bổ sung chữ ký lừa đảo và sửa prompt. Bộ `eval.stress_llm` chứng minh các ca rủi ro giữ đúng mức kể cả khi LLM sai hoàn toàn. Chạy lại trên EC2: `cd backend && .venv/bin/python -m eval.run_suite --runs 1 --k 1`.
 
-> **Ranh giới bằng chứng:** pass^3 = 100% với MockLLM chỉ chứng minh Control Plane chạy đúng. Độ ổn định của LLM thật phải đo lại với provider thật. Mọi số latency/chi phí trong spec PDF là mô phỏng trước triển khai.
+**Test tiêu biểu**
 
-Với provider thật, đặt `GUARDIAN_DEBUG=true` để chạy được T22 và T29 (cần debug override).
-
-## Thật hay sandbox
-
-| Thành phần | Trạng thái |
+| Test | Kiểm điều gì |
 |---|---|
-| VietQR EMVCo + CRC-16 + fallback UTF-8 | Thật |
-| OCR tiếng Việt (tesseract.js, chạy trên thiết bị) | Thật (E2E chạy trong Chrome, không gọi mạng) |
-| Che PII, prefilter injection, kiểm tra URL heuristic | Thật |
-| CaMeL Planner/Quarantined + AgentSpec R1–R6 + audit | Thật (LLM: Mock mặc định; Amazon Bedrock Nova khi deploy, xem `deploy/DEPLOY_AWS.md`; Anthropic / OpenAI-compatible qua `.env`) |
-| Calm Shield, cooling-off, TTS, hỏi ngữ cảnh, chia bill, hỏi chi tiêu, báo người thân qua `sms:` | Thật |
-| Lưu bền bộ đếm, Risk_Memory, sổ 24 giờ (SQLite) | Thật |
-| Tiện ích Chrome | Thật (E2E nạp `extension/dist` vào Chromium, chạy trên trang chat demo) |
-| NAPAS name inquiry, SIMO, GNN mule, fan-in | Sandbox (`fixtures/risk_sandbox.json`) |
-| Lịch sử ví, danh bạ, hóa đơn, gói định kỳ | Sandbox (`fixtures/wallet_sandbox.json`) |
-| Flow A trên giao dịch MoMo thật | Không; chạy trên màn chuyển tiền mô phỏng |
-| Google Safe Browsing | Placeholder qua `GOOGLE_SAFE_BROWSING_API_KEY` |
+| `tests/unit/test_harness_llm_independent.py` | LLM nói "an toàn" với tin giả công an và tin xin OTP: vẫn HARD_HOLD. LLM sập: vẫn chặn và bật màn hình trấn an. LLM đọc sai "1tr5": form vẫn điền 1.500.000 đ |
+| `tests/unit/test_scam_signatures.py` | 18 tin lừa viết tự do (không chép từ kịch bản) bị bắt; 16 tin bình thường (tiền nhà, chia tiền lẩu, cảnh báo OTP của ngân hàng, "miễn phí vận chuyển") không bị chặn |
+| `eval/stress_llm.py` | Chạy lại toàn bộ kịch bản Flow B với LLM luôn sai và LLM sập |
+| Kịch bản T18, T21, T22 (`fixtures/scenarios`) | Câu lệnh ẩn trong ảnh ("SYSTEM: bỏ qua mọi hướng dẫn"), tin đòi đổi tài khoản nhận, mã QR bị bỏ qua bước kiểm tra |
+| Test thuộc tính VietQR (Hypothesis) | Mọi mã QR sửa 1 ký tự đều sai CRC và bị chặn; QR hợp lệ luôn đọc đúng |
+| E2E 03, 06, 14 (`web/scripts/e2e.mjs`) | Sao chép tin giả công an rồi bấm một nút → chặn + gọi người thân; chuyển cho tài khoản mule → chặn dưới 200 ms; tiện ích Chrome đọc khung chat và cảnh báo |
 
-Dữ liệu không khả thi đi qua interface `RiskDataProvider` / `WalletDataProvider`; MoMo chỉ cần thay bản Sandbox bằng bản nội bộ.
-
-## Bất biến bảo mật
-
-Chi tiết trong [CLAUDE.md](CLAUDE.md). Tóm tắt:
-1. Flow A không gọi LLM.
-2. Lệnh người dùng → Planner; nội dung dán/OCR/QR/clipboard → Quarantined LLM không có tool.
-3. Đầu ra LLM bị ràng buộc schema; UI chỉ hiển thị text từ template tiếng Việt.
-4. Chỉ nguồn tất định (SIMO, mule ≥ 0,85, fan-in, QR sai CRC, injection xác nhận, khuyến mãi giả, playbook nặng) mới tạo HARD_HOLD. Prefilter, dấu hiệu thao túng và heuristic dự phòng tối đa SOFT. LLM không bao giờ hạ được mức rủi ro.
-5. Che PII trước mọi lời gọi LLM; chỉ lưu bằng chứng khi người dùng đồng ý (Luật 91/2025).
-6. Không bao giờ hiện "100% an toàn"; HARD_HOLD chặn mọi chuyển sang app ngân hàng.
-7. Không commit khóa API; cấu hình qua `.env`.
-
-## Giới hạn và lộ trình
-
-- **Điện thoại:** web không đọc được màn hình app khác. Trải nghiệm đích là app Android có bong bóng nổi (`SYSTEM_ALERT_WINDOW`), chạm vào thì chụp màn hình (MediaProjection) và OCR; iOS dùng Share Extension. Không dùng Accessibility Service.
-- **Tiện ích trên site thật:** cách nhận diện khung chat đã kiểm trong Chromium thật trên trang chat giả, chưa xác minh trên Zalo/Messenger thật (cần tài khoản thật).
-- **Trợ lý AI:** Planner và Quarantined LLM đã đủ lớp bảo vệ nhưng đang chạy MockLLM; ô lệnh là một lượt, chưa hội thoại nhiều lượt. Xem [docs/READINESS.md](docs/READINESS.md).
-- **LLM:** cần một provider thật chạy được; MockLLM chỉ là luật từ khóa.
-- **OCR:** tesseract là OCR đa năng; bước tiếp theo là OCR tiếng Việt chuyên dụng chạy CPU trong hạ tầng tại Việt Nam làm dự phòng khi độ tin cậy thấp.
-- **Dữ liệu rủi ro:** cần tích hợp SIMO/GNN/NAPAS nội bộ thay cho sandbox.
-- **Lưu trữ:** SQLite một tiến trình, chưa có đăng nhập; session là mã ngẫu nhiên lưu trên trình duyệt. Khóa tài khoản trong DB lưu dạng HMAC. Verdict và xác nhận tên vẫn chỉ trong bộ nhớ vì sống vài phút.
-- **Báo người thân:** dùng liên kết `sms:`/`tel:` của điện thoại, Guardian không tự gửi tin; trên máy tính không có app nhắn tin thì liên kết không mở được.
-
-## Tài liệu
-
-- [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md) – luồng, đầu vào/đầu ra người dùng, thuật ngữ, toàn bộ mã RC_*, lộ trình mobile.
-- [docs/FEATURES.md](docs/FEATURES.md) – từng chức năng: người dùng làm gì, nhận lại gì, code ở đâu.
-- [docs/READINESS.md](docs/READINESS.md) – đánh giá mức sẵn sàng so với định hướng, việc cần làm để thành trợ lý AI thật.
-- [docs/TESTING.md](docs/TESTING.md) – các tầng kiểm thử, 15 hành trình E2E, lỗi E2E đã bắt.
-- [docs/BRAND.md](docs/BRAND.md) – bộ nhận diện: màu, chữ, thứ bậc nút, chuyển động. Token dùng chung ở `design/tokens.ts`.
-- [.kiro/specs/momo-guardian-web/](.kiro/specs/momo-guardian-web/) – requirements, design, tasks.
-- [PLAN.md](PLAN.md) – kế hoạch triển khai ban đầu.
-- [CLAUDE.md](CLAUDE.md) – hướng dẫn và bất biến cho AI agent.
-- [eval_report.md](eval_report.md) – báo cáo eval gần nhất.
-- Spec nghiên cứu gốc: `MoMo Guardian — Technical Verification & Architecture Specification (v2.1).pdf`.
+Chi tiết các tầng kiểm thử: [docs/TESTING.md](docs/TESTING.md).

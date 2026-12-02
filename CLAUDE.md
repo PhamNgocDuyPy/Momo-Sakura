@@ -6,10 +6,9 @@ MoMo Guardian là trợ lý thanh toán và mua sắm có lớp chống lừa đ
 
 ## Nguồn sự thật (đọc trước khi code)
 
-1. `MoMo Guardian — Technical Verification & Architecture Specification (v2.1).pdf` – kiến trúc gốc (Flow A/B, CaMeL, AgentSpec R1–R6, schema §7.1, kịch bản T01–T31).
-2. `PLAN.md` – kế hoạch triển khai đã chốt, bảng Thật/Sandbox.
-3. `.kiro/specs/momo-guardian-web/` – requirements, design, tasks. Khi có mâu thuẫn, spec này thắng PLAN.md.
-4. `docs/FLOWS_AND_GLOSSARY.md` – luồng và thuật ngữ nghiệp vụ.
+1. `docs/spec-v2.1-technical-verification.pdf` – kiến trúc gốc (Flow A/B, CaMeL, AgentSpec R1–R6, schema §7.1, kịch bản T01–T31).
+2. `.kiro/specs/momo-guardian-web/` – requirements, design, tasks. Khi có mâu thuẫn với PDF, spec này thắng.
+3. `docs/FLOWS_AND_GLOSSARY.md` – luồng và thuật ngữ nghiệp vụ.
 
 ## Stack
 
