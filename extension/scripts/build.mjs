@@ -8,16 +8,25 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { contentPostcss } from "./postcss-content.mjs";
 import { copyTesseractAssets } from "./tesseract-assets.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// Optional: GUARDIAN_PUBLIC_URL=https://54.210.32.190.sslip.io builds a package for a deployed server.
+const publicUrl = (process.env.GUARDIAN_PUBLIC_URL ?? "").trim().replace(/\/+$/, "");
+if (publicUrl && !/^https:\/\/[^/]+$/.test(publicUrl)) {
+  throw new Error(`GUARDIAN_PUBLIC_URL must be an https origin, got "${publicUrl}"`);
+}
 const common = {
   root,
   configFile: false,
   logLevel: "warn",
   plugins: [react()],
-  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  define: {
+    "process.env.NODE_ENV": JSON.stringify("production"),
+    __GUARDIAN_PUBLIC_URL__: JSON.stringify(publicUrl),
+  },
 };
 
 await build({
@@ -73,4 +82,15 @@ await build({
   },
 });
 copyTesseractAssets(resolve(root, "dist"));
-console.log("Extension built into extension/dist");
+
+if (publicUrl) {
+  // Let the service worker call the server and show the bubble on its demo chat page.
+  const path = resolve(root, "dist/manifest.json");
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  manifest.host_permissions = [...new Set([...manifest.host_permissions, `${publicUrl}/*`])];
+  manifest.content_scripts[0].matches = [...new Set([...manifest.content_scripts[0].matches, `${publicUrl}/*`])];
+  writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`Extension built into extension/dist for ${publicUrl}`);
+} else {
+  console.log("Extension built into extension/dist");
+}

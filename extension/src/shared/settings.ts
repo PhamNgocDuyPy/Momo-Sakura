@@ -1,5 +1,10 @@
-export const DEFAULT_BACKEND_URL = "http://localhost:8000";
-export const DEFAULT_WEB_URL = "http://localhost:5173";
+// `GUARDIAN_PUBLIC_URL=https://host npm run build` bakes a deployed server in as the default
+// (web and API share one origin behind Caddy). Plain builds and tests keep localhost.
+declare const __GUARDIAN_PUBLIC_URL__: string | undefined;
+const PUBLIC_URL = typeof __GUARDIAN_PUBLIC_URL__ === "string" && __GUARDIAN_PUBLIC_URL__ ? __GUARDIAN_PUBLIC_URL__ : null;
+
+export const DEFAULT_BACKEND_URL = PUBLIC_URL ?? "http://localhost:8000";
+export const DEFAULT_WEB_URL = PUBLIC_URL ?? "http://localhost:5173";
 
 export const STORAGE_KEYS = {
   sessionId: "guardianSessionId",

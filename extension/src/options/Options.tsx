@@ -9,7 +9,7 @@ type Notice = { kind: "ok" | "error"; text: string } | null;
 /** Asks Chrome for access to a non-default backend origin (needs a user gesture). */
 async function ensureHostPermission(backendUrl: string): Promise<void> {
   const origin = `${new URL(backendUrl).origin}/*`;
-  if (origin === "http://localhost:8000/*") return;
+  if (origin === `${new URL(DEFAULT_BACKEND_URL).origin}/*`) return; // granted in the manifest
   try {
     await chrome.permissions.request({ origins: [origin] });
   } catch {
