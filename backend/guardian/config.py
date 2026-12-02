@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["mock", "anthropic", "bedrock", "openai_compat"] = "mock"
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-5"
+    bedrock_region: str = "us-east-1"
+    bedrock_model_id: str = "us.amazon.nova-pro-v1:0"
+    bedrock_max_tokens: int = Field(default=600, gt=0)
     openai_compat_base_url: str = ""
     openai_compat_api_key: SecretStr = SecretStr("")  # repr/str hide the value
     openai_compat_model: str = ""
@@ -65,6 +68,21 @@ def validate_startup(settings: Settings) -> None:
             file=sys.stderr,
         )
         sys.exit(2)
+    if settings.llm_provider == "bedrock":
+        missing = [
+            name
+            for name, value in (
+                ("BEDROCK_REGION", settings.bedrock_region),
+                ("BEDROCK_MODEL_ID", settings.bedrock_model_id),
+            )
+            if not value.strip()
+        ]
+        if missing:
+            print(
+                f"Thiếu biến môi trường {', '.join(missing)} (LLM_PROVIDER=bedrock)",
+                file=sys.stderr,
+            )
+            sys.exit(2)
     if settings.llm_provider == "openai_compat":
         missing = [
             name

@@ -13,6 +13,8 @@ router = APIRouter()
 def _llm_model(settings: Settings) -> str | None:
     if settings.llm_provider == "anthropic":
         return settings.anthropic_model
+    if settings.llm_provider == "bedrock":
+        return settings.bedrock_model_id
     if settings.llm_provider == "openai_compat":
         return settings.openai_compat_model
     return None
