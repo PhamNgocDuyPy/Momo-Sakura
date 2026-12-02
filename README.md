@@ -5,7 +5,7 @@ Bài dự thi **MoMo TechDay 2026**, hạng mục AI Payment Assistant & Anti-Fr
 MoMo Guardian là trợ lý chuyển tiền và mua sắm. Người dùng dán tin nhắn là có form chuyển tiền, gõ "chuyển 200k cho Lan" là xong, hỏi "tháng này cà phê hết bao nhiêu" là có biểu đồ. Bên dưới mọi thao tác đó là lớp chống lừa đảo "người dùng tự tay chuyển tiền" (APP fraud): tin giả công an, người thân vay gấp, xin mã OTP, shipper đòi phí, QR bị sửa, tài khoản trung gian.
 
 - **Sản phẩm chạy thật:** https://54.210.32.190.sslip.io/ (không cần đăng nhập; LLM là Amazon Nova Pro trên AWS Bedrock)
-- **Trang chat thử tiện ích Chrome:** https://54.210.32.190.sslip.io/demo-chat.html
+- **Tiện ích Chrome đã cấu hình sẵn cho máy chủ:** https://54.210.32.190.sslip.io/momo-guardian-extension.zip, dùng thử trên trang chat https://54.210.32.190.sslip.io/demo-chat.html
 - Dữ liệu ví, danh bạ, SIMO, mule là **sandbox**, ứng dụng không chuyển tiền thật.
 
 ## Mục lục
