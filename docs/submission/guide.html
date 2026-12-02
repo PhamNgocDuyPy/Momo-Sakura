@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MoMo Guardian – Hướng dẫn sử dụng</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @page { size: A4; margin: 0; }
+  body { width: 210mm; height: 297mm; overflow: hidden; font-size: 9.6pt; line-height: 1.42; }
+  header { background: linear-gradient(120deg, var(--momo), var(--night)); color: #fff; padding: 9mm 12mm 7mm; }
+  header h1 { font-size: 21pt; line-height: 1.15; }
+  header p { margin-top: 2mm; font-size: 10pt; opacity: .95; }
+  .access { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4mm; margin: 5mm 12mm 0; }
+  .box { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm 4mm; background: #fff; }
+  .box h2 { font-size: 10.5pt; color: var(--deep); margin-bottom: 1.2mm; }
+  .big { font-size: 12.5pt; font-weight: 700; }
+  main { display: grid; grid-template-columns: 1fr 44mm; gap: 5mm; margin: 4.5mm 12mm 0; }
+  .step { display: grid; grid-template-columns: 7mm 1fr; gap: 2.5mm; margin-bottom: 2.5mm; }
+  .num { width: 7mm; height: 7mm; border-radius: 50%; background: var(--momo); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .step h3 { font-size: 10.6pt; margin-bottom: .6mm; }
+  .step p, .step li { color: #2b2428; }
+  .step ul { margin-left: 4mm; }
+  .shots { display: flex; flex-direction: column; gap: 3mm; }
+  .shots figure { font-size: 7.6pt; color: var(--muted); text-align: center; }
+  .shots .phone { border-width: 2px; border-radius: 9px; margin-bottom: 1mm; height: 62mm; }
+  .shots .phone img { height: 100%; object-fit: cover; object-position: top; }
+  .bottom { display: grid; grid-template-columns: 1.35fr 1fr; gap: 4mm; margin: 1mm 12mm 0; }
+  .msg { background: var(--blush); border-radius: 2mm; padding: 1.4mm 2.6mm; margin-top: 1.4mm; font-size: 8.6pt; }
+  .msg b { color: var(--deep); }
+  .tiers div { margin-top: 1.4mm; }
+  footer { position: absolute; bottom: 4mm; left: 12mm; right: 12mm; font-size: 7.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MoMo Guardian – Hướng dẫn sử dụng</h1>
+  <p>Trợ lý chuyển tiền và mua sắm có lá chắn chống lừa đảo. Bạn dán tin, gõ lệnh hay quét QR như bình thường; Guardian kiểm tra trước khi tiền rời ví.</p>
+</header>
+
+<section class="access">
+  <div class="box">
+    <h2>Link sản phẩm (chạy trên AWS, AI Amazon Nova Pro)</h2>
+    <div class="big"><a href="https://54.210.32.190.sslip.io/">https://54.210.32.190.sslip.io/</a></div>
+    <div style="margin-top:1mm">Mở bằng điện thoại hoặc Chrome trên máy tính. Thêm vào màn hình chính để dùng như app.</div>
+  </div>
+  <div class="box">
+    <h2>Tài khoản dùng thử</h2>
+    <div class="big">Không cần đăng nhập</div>
+    <div style="margin-top:1mm">Ví, danh bạ và lịch sử giao dịch là <b>dữ liệu mô phỏng</b>. Không có tiền thật được chuyển đi.</div>
+  </div>
+</section>
+
+<main>
+  <div>
+    <div class="step"><div class="num">1</div><div>
+      <h3>Kiểm tra một tin nhắn đáng ngờ</h3>
+      <p>Sao chép tin nhắn (Zalo, Messenger, SMS), chạm <b>bong bóng Guardian</b> hình khiên ở góc màn hình, bấm <b>Dán &amp; kiểm tra</b>. Không dán được thì chọn "Nhập nội dung thủ công". Có thể gửi <b>Ảnh chụp</b> màn hình chat (chữ được đọc ngay trên máy) hoặc <b>Quét QR</b> mã người khác gửi.</p>
+    </div></div>
+    <div class="step"><div class="num">2</div><div>
+      <h3>Đọc kết quả và làm theo nút gợi ý</h3>
+      <ul>
+        <li><b>Tin đáng sợ</b> (công an, người thân cấp cứu): màn hình trấn an chữ lớn, nút <b>Tạm dừng &amp; xác minh</b>, gọi tổng đài hoặc gọi người thân bằng một chạm.</li>
+        <li><b>Tin cần xem lại</b> (ví dụ người quen báo đổi tài khoản): Guardian hỏi một câu xác minh và khóa nút chuyển 30 giây.</li>
+      </ul>
+    </div></div>
+    <div class="step"><div class="num">3</div><div>
+      <h3>Chuyển tiền nhanh</h3>
+      <p>Dán tin kiểu "ck t 2 lít vào stk … VCB nha, tiền cơm" rồi bấm <b>Chuyển ngay</b>: form điền sẵn 200.000 đ. Hoặc gõ vào ô lệnh: "chuyển 200k cho Lan". Trùng tên thì Guardian hỏi lại. Mục <b>Chuyển tiền</b> trên trang chủ cho phép tự nhập số tài khoản; tài khoản lừa đảo bị giữ lại trước khi tiền đi.</p>
+    </div></div>
+    <div class="step"><div class="num">4</div><div>
+      <h3>Hỏi chi tiêu, chia hóa đơn, mua sắm</h3>
+      <p>Gõ "tháng này cà phê hết bao nhiêu?" để có con số và biểu đồ. Dán bài rao bán hay tin khuyến mãi để Guardian so giá tham chiếu và đối chiếu khuyến mãi chính thức. <b>Chia hóa đơn</b> tạo mã VietQR cho từng người.</p>
+    </div></div>
+    <div class="step"><div class="num">5</div><div>
+      <h3>Tiện ích Chrome trên máy tính</h3>
+      <p>Tải <a href="https://54.210.32.190.sslip.io/momo-guardian-extension.zip">momo-guardian-extension.zip</a> và giải nén. Mở <code>chrome://extensions</code>, bật <b>Developer mode</b>, bấm <b>Load unpacked</b>, chọn thư mục vừa giải nén. Mở <a href="https://54.210.32.190.sslip.io/demo-chat.html">trang chat thử</a>, chạm bong bóng Guardian: tiện ích đọc khung chat đang mở và cảnh báo ngay trên trang. Bật <b>Tự động bảo vệ</b> để tin mới đáng ngờ được gắn nhãn. Dùng được trên Zalo Web và Messenger.</p>
+    </div></div>
+  </div>
+  <div class="shots">
+    <figure><div class="phone"><img src="img/police-verdict.jpg"></div>Tin giả công an: giữ lại</figure>
+    <figure><div class="phone"><img src="img/lunch-prefill.jpg"></div>"2 lít" thành 200.000 đ</figure>
+  </div>
+</main>
+
+<section class="bottom">
+  <div class="box">
+    <h2>Tin mẫu để thử (sao chép rồi bấm Dán &amp; kiểm tra)</h2>
+    <div class="msg"><b>Giả công an:</b> Đây là Công an quận 1, tài khoản VNeID của bạn liên quan đường dây rửa tiền, chuyển 50tr vào stk 1903777888999 TCB để xác minh, không được nói với ai</div>
+    <div class="msg"><b>Đổi tài khoản:</b> Chuyển gấp cho em 100k đi chị, em vừa mới đổi tài khoản nên chuyển vào tài khoản này nhé: 0378582085 tpbank</div>
+    <div class="msg"><b>Bình thường:</b> ck t 2 lít vào stk 0123456789 VCB nha, tiền cơm</div>
+    <div style="margin-top:1.4mm;font-size:8.4pt">Trang <a href="https://54.210.32.190.sslip.io/demo">/demo</a> chạy sẵn các kịch bản mẫu chỉ với một chạm.</div>
+  </div>
+  <div class="box tiers">
+    <h2>Ý nghĩa màu kết quả</h2>
+    <div><span class="dot" style="background:var(--ok)"></span><b class="ok">Xanh:</b> chưa thấy dấu hiệu bất thường. Guardian không bao giờ nói "an toàn 100%".</div>
+    <div><span class="dot" style="background:var(--warn)"></span><b class="warn">Vàng:</b> có điểm lạ, nên xác minh trước, vẫn chuyển được sau khi xác nhận.</div>
+    <div><span class="dot" style="background:var(--bad)"></span><b class="bad">Đỏ:</b> khớp kiểu lừa đảo đã biết, giao dịch bị tạm giữ, có nút gọi tổng đài và người thân.</div>
+    <div style="margin-top:2mm;color:var(--muted);font-size:8.2pt">Dữ liệu cá nhân (CCCD, số điện thoại, OTP, tên) được che trước khi gửi cho AI.</div>
+  </div>
+</section>
+
+<footer>MoMo Guardian · MoMo TechDay 2026 · Mã nguồn và hướng dẫn chạy: github.com/PhamNgocDuyPy/Momo-Sakura</footer>
+</body>
+</html>

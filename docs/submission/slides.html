@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MoMo Guardian – Slide</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: #fff; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always; padding: 56px 72px; font-size: 22px; line-height: 1.45; }
+  .slide:last-child { page-break-after: auto; }
+  .dark { background: radial-gradient(circle at 30% 30%, #9b005f, var(--night) 75%); color: #fff; }
+  .kicker { display: inline-block; font-size: 17px; font-weight: 600; color: var(--momo); background: var(--blush); border-radius: 999px; padding: 5px 16px; margin-bottom: 14px; }
+  .dark .kicker { background: rgba(255,255,255,.14); color: #fff; }
+  h1 { font-size: 46px; line-height: 1.15; font-weight: 700; }
+  h2 { font-size: 38px; line-height: 1.2; font-weight: 700; color: var(--night); }
+  .dark h2 { color: #fff; }
+  .sub { font-size: 24px; color: var(--muted); margin-top: 12px; }
+  .dark .sub { color: rgba(255,255,255,.88); }
+  .page { position: absolute; right: 40px; bottom: 26px; font-size: 14px; color: #a2939b; }
+  .dark .page { color: rgba(255,255,255,.6); }
+  .grid { display: grid; gap: 22px; }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 20px 24px; background: #fff; }
+  .card h3 { font-size: 23px; color: var(--deep); margin-bottom: 6px; }
+  .card p { font-size: 19px; color: #3a3236; }
+  .stat { font-size: 64px; font-weight: 700; color: var(--momo); line-height: 1; }
+  .src { position: absolute; left: 72px; bottom: 26px; font-size: 13px; color: #8d7f87; }
+  .phones { display: flex; gap: 22px; align-items: flex-start; }
+  .phones figure { width: 220px; font-size: 16px; color: var(--muted); text-align: center; }
+  .phones .phone { margin-bottom: 8px; }
+  .crop .phone { height: 400px; } .crop .phone img { height: 100%; object-fit: cover; object-position: top; }
+  .step-n { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--momo); color: #fff; font-weight: 700; align-items: center; justify-content: center; font-size: 18px; margin-right: 8px; }
+  ul.clean { list-style: none; }
+  ul.clean li { margin: 10px 0; padding-left: 30px; position: relative; }
+  ul.clean li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--momo); }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  td.v { font-weight: 700; color: var(--deep); white-space: nowrap; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide dark">
+  <div style="position:absolute;left:72px;top:150px;width:640px">
+    <span class="kicker">MoMo TechDay 2026 · AI Payment Assistant &amp; Anti-Fraud</span>
+    <h1 style="font-size:64px">MoMo Guardian</h1>
+    <p class="sub" style="font-size:28px">Trợ lý chuyển tiền và mua sắm, có lá chắn chống lừa đảo chạy bên dưới mọi thao tác.</p>
+    <p style="margin-top:36px;font-size:20px">Dùng thử: <b>54.210.32.190.sslip.io</b><br>Mã nguồn: <b>github.com/PhamNgocDuyPy/Momo-Sakura</b></p>
+    <p style="margin-top:22px;font-size:20px;opacity:.9">Đội <b>[TÊN ĐỘI]</b></p>
+  </div>
+  <div style="position:absolute;right:110px;top:70px;width:270px;transform:rotate(-4deg)"><div class="phone" style="border-color:#2a0019;border-width:6px;border-radius:30px"><img src="img/police-reach.jpg"></div></div>
+  <span class="page">1</span>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <span class="kicker">Vấn đề</span>
+  <h2>Kẻ gian không cần mật khẩu của bạn.<br>Chúng chỉ cần bạn tự bấm "Chuyển".</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><div class="stat">74%</div><p style="margin-top:10px">người Việt được khảo sát gặp lừa đảo trong năm qua</p></div>
+    <div class="card"><div class="stat">75%</div><p style="margin-top:10px">trong số đó đã trả lời hoặc làm theo kẻ gian</p></div>
+    <div class="card"><div class="stat">7%</div><p style="margin-top:10px">báo cho cơ quan chức năng; 63% người mất tiền bị lừa hơn một lần</p></div>
+  </div>
+  <p style="margin-top:34px;font-size:22px;color:#3a3236">Giả công an, con cấp cứu, nhân viên ngân hàng xin OTP, shipper đòi phí, mã QR bị sửa. Giao dịch đều <b>do chính chủ tài khoản thực hiện</b>, nên mật khẩu, OTP hay sinh trắc học không chặn được. Cảnh báo chung chung kiểu "hãy cẩn thận" thì bị bỏ qua đúng lúc người dùng hoảng nhất.</p>
+  <span class="src">Nguồn: Global Anti-Scam Alliance, State of Scams in Vietnam 2026 (khảo sát 1.250 người trưởng thành), gasa.org</span>
+  <span class="page">2</span>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <span class="kicker">Giải pháp</span>
+  <h2>Một trợ lý người dùng muốn mở mỗi ngày,<br>với lá chắn nằm ngay trên đường đi của tiền</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:30px">
+    <div class="card">
+      <h3>Trợ lý thanh toán</h3>
+      <ul class="clean" style="font-size:19px">
+        <li>Dán tin "ck t 2 lít … tiền cơm" là có form 200.000 đ điền sẵn</li>
+        <li>Gõ "chuyển 200k cho Lan"; trùng tên thì hỏi lại</li>
+        <li>Hỏi chi tiêu có biểu đồ, chia hóa đơn bằng VietQR</li>
+        <li>So giá bài rao, đối chiếu khuyến mãi chính thức</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Lá chắn chống lừa đảo</h3>
+      <ul class="clean" style="font-size:19px">
+        <li>Kiểm tra tin nhắn, ảnh chụp, mã QR bằng một chạm</li>
+        <li>Cổng chuyển tiền giữ tài khoản trung gian trong &lt; 200 ms</li>
+        <li>Màn hình trấn an: chữ lớn, tạm dừng, gọi người thân</li>
+        <li>Tiện ích Chrome cảnh báo ngay trên Zalo Web, Messenger</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:24px;font-size:20px"><span class="dot" style="background:var(--ok)"></span>Xanh: đi tiếp &nbsp;&nbsp; <span class="dot" style="background:var(--warn)"></span>Vàng: hỏi một câu, chờ 30 giây &nbsp;&nbsp; <span class="dot" style="background:var(--bad)"></span>Đỏ: tạm giữ, gọi tổng đài hoặc người thân</p>
+  <span class="page">3</span>
+</section>
+
+<!-- 4. User journey -->
+<section class="slide">
+  <span class="kicker">Cách dùng</span>
+  <h2>Ba chạm từ tin nhắn lạ đến cuộc gọi cho mẹ</h2>
+  <div class="phones crop" style="margin-top:24px">
+    <figure><div class="phone"><img src="img/police-paste.jpg"></div><span class="step-n">1</span>Chạm bong bóng, bấm "Dán &amp; kiểm tra"</figure>
+    <figure><div class="phone"><img src="img/police-verdict.jpg"></div><span class="step-n">2</span>Tin giả công an: tạm giữ, giải thích bằng lời dễ hiểu</figure>
+    <figure><div class="phone"><img src="img/police-reach.jpg"></div><span class="step-n">3</span>Gọi tổng đài hoặc người thân bằng một chạm</figure>
+    <div style="flex:1;padding-left:8px">
+      <div class="card" style="margin-top:6px"><h3>Không bắt người dùng học cách nhận biết lừa đảo</h3><p>Guardian nói đúng điều cần làm tiếp theo. Tin bình thường thì không cản đường: dán tin chuyển tiền cơm là chuyển được ngay.</p></div>
+      <div class="card" style="margin-top:18px"><h3>Trung thực</h3><p>Không bao giờ hiện "an toàn 100%". Người nhận lần đầu thì hỏi ngữ cảnh bằng một chạm.</p></div>
+    </div>
+  </div>
+  <span class="page">4</span>
+</section>
+
+<!-- 5. Features -->
+<section class="slide">
+  <span class="kicker">Tính năng</span>
+  <h2>Bắt đúng những chiêu đang lừa người Việt</h2>
+  <div class="phones" style="margin-top:24px;gap:16px">
+    <figure style="width:160px"><div class="phone"><img src="img/swap-gate.jpg"></div>Báo đổi tài khoản: hỏi lại, khóa nút 30 giây</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/otp-reason.jpg"></div>Xin mã OTP: luôn bị giữ</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/mule-hold.jpg"></div>Tài khoản trung gian: giữ trước khi tiền đi</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/qr-qrResult.jpg"></div>QR bị sửa: sai mã kiểm tra</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/ocr-confirm.jpg"></div>Ảnh chat: đọc chữ trên máy, xác nhận số tài khoản</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/shop-cheaper.jpg"></div>Hàng rẻ bất thường: gợi ý COD</figure>
+  </div>
+  <span class="page">5</span>
+</section>
+
+<!-- 6. Extension -->
+<section class="slide">
+  <span class="kicker">Trên máy tính</span>
+  <h2>Tiện ích Chrome: cảnh báo ngay trong khung chat</h2>
+  <div style="display:grid;grid-template-columns:690px 1fr;gap:30px;margin-top:26px">
+    <div class="phone" style="border-radius:12px;border-width:2px"><img src="img/extension-verdict.jpg"></div>
+    <div>
+      <ul class="clean" style="font-size:20px">
+        <li>Chạm bong bóng: chỉ đọc khung chat đang mở, tối đa 15 tin gần nhất, cho xem lại đã đọc gì</li>
+        <li>Bôi đen một đoạn, chuột phải hoặc Alt+G để kiểm tra riêng đoạn đó</li>
+        <li><b>Tự động bảo vệ</b> (bật theo từng trang): chấm điểm tin mới ngay trong trình duyệt, chỉ gửi đi khi người dùng chạm nhãn</li>
+        <li>Quét ảnh màn hình: OCR tiếng Việt và đọc QR ngay trong tiện ích</li>
+      </ul>
+    </div>
+  </div>
+  <span class="page">6</span>
+</section>
+
+<!-- 7. Architecture -->
+<section class="slide">
+  <span class="kicker">Kiến trúc an toàn</span>
+  <h2>AI đọc hiểu, luật quyết định</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
+    <div class="card"><h3>1. Che dữ liệu cá nhân</h3><p>CCCD, số điện thoại, OTP, tên được thay bằng [CCCD_1], [SDT_1] trước khi gửi cho AI. Ảnh được đọc chữ ngay trên thiết bị.</p></div>
+    <div class="card"><h3>2. AI bị cách ly</h3><p>Amazon Nova Pro đọc tin nhắn trong "phòng cách ly": không có công cụ, chỉ trả về nhãn và con số theo khuôn. Câu lệnh giấu trong ảnh không điều khiển được hệ thống.</p></div>
+    <div class="card"><h3>3. Luật cố định chốt kết quả</h3><p>VietQR, danh sách SIMO và tài khoản trung gian, chữ ký lừa đảo và nhãn của AI được ghép lại. AI chỉ có thể nâng mức cảnh báo, không bao giờ hạ được.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px;background:var(--blush);border-color:var(--blush)"><p style="font-size:20px"><b>Khi AI đoán sai hoặc sập</b>, chữ ký lừa đảo vẫn chạy ở mọi lần kiểm tra nên tin lừa đã biết vẫn bị giữ. <b>Cổng chuyển tiền không dùng AI</b> và trả kết quả dưới 200 ms. Hạ tầng: FastAPI, React, AWS EC2 + Bedrock.</p></div>
+  <span class="page">7</span>
+</section>
+
+<!-- 8. Evidence -->
+<section class="slide">
+  <span class="kicker">Kiểm chứng</span>
+  <h2>Đo bằng số, không bằng cảm giác</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:34px;margin-top:22px">
+    <table>
+      <tr><td>45 kịch bản lừa đảo và giao dịch thường, chạy 3 lần đều đúng</td><td class="v">100%</td></tr>
+      <tr><td>AI luôn trả lời "an toàn": ca rủi ro vẫn bị giữ</td><td class="v">21/21</td></tr>
+      <tr><td>AI sập: ca rủi ro vẫn bị giữ, ca bình thường không bị chặn</td><td class="v">21/21 · 9/9</td></tr>
+      <tr><td>Hành trình end-to-end trên Chrome thật, gồm tiện ích</td><td class="v">15/15</td></tr>
+      <tr><td>Test tự động: backend, web, tiện ích</td><td class="v">694 · 148 · 167</td></tr>
+    </table>
+    <div>
+      <div class="card"><h3>Chạy thật với Amazon Nova Pro</h3><p>Tin "bưu điện gọi, đơn bị hoàn, chuyển trước 35k phí" chưa từng có trong bộ test: bị giữ, nhận ra kiểu shipper giả và phí đặt trước, tổng 1,65 giây.</p></div>
+      <div class="card" style="margin-top:16px"><h3>Độ trễ p95</h3><p>Cổng chuyển tiền 7 ms (mục tiêu &lt; 200 ms). Cảnh báo sớm Flow B 25 ms (mục tiêu &lt; 250 ms).</p></div>
+    </div>
+  </div>
+  <span class="page">8</span>
+</section>
+
+<!-- 9. Roadmap + team -->
+<section class="slide dark">
+  <span class="kicker">Lộ trình và đội</span>
+  <h2>Từ bản demo đến ví MoMo</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px;gap:30px">
+    <div>
+      <ul class="clean" style="font-size:20px">
+        <li>App Android có bong bóng nổi: chạm để chụp và đọc màn hình chat đang mở; iOS dùng Share Extension</li>
+        <li>Thay dữ liệu mô phỏng bằng SIMO, NAPAS và mô hình phát hiện tài khoản trung gian của MoMo qua cùng giao diện</li>
+        <li>OCR tiếng Việt chuyên dụng chạy tại Việt Nam</li>
+        <li>Đo lại với người dùng lớn tuổi: tỉ lệ dừng lại khi gặp cảnh báo đỏ</li>
+      </ul>
+    </div>
+    <div style="background:rgba(255,255,255,.1);border-radius:18px;padding:22px 26px">
+      <h3 style="font-size:24px;margin-bottom:10px">Đội [TÊN ĐỘI]</h3>
+      <p style="font-size:20px">[Họ tên] – [vai trò], [trường / đơn vị]<br>[Họ tên] – [vai trò], [trường / đơn vị]<br>[Họ tên] – [vai trò], [trường / đơn vị]</p>
+      <p style="font-size:18px;margin-top:16px;opacity:.85">Liên hệ: [email]</p>
+    </div>
+  </div>
+  <span class="page">9</span>
+</section>
+
+</body>
+</html>
