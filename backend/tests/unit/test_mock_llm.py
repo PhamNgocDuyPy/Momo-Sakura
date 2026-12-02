@@ -7,6 +7,7 @@ import asyncio
 import pytest
 
 from guardian.llm.base import ProviderNotImplementedError
+from guardian.llm.bedrock_client import BedrockClient
 from guardian.llm.bedrock_stub import BedrockStub
 from guardian.llm.factory import build_llm
 from guardian.llm.mock import MockLLM
@@ -153,11 +154,15 @@ def test_mock_delay_reports_configured_latency() -> None:
 def test_factory_and_bedrock_stub() -> None:
     assert build_llm(make_settings()).name == "mock"
     bedrock = build_llm(make_settings(llm_provider="bedrock"))
-    assert isinstance(bedrock, BedrockStub)
+    assert isinstance(bedrock, BedrockClient)
+    assert bedrock.name == "bedrock"
+
+    stub = BedrockStub()
+    assert stub.name == "bedrock"
     with pytest.raises(ProviderNotImplementedError, match="provider chưa được cài đặt"):
-        asyncio.run(bedrock.extract("x", ContentMode.GENERAL))
+        asyncio.run(stub.extract("x", ContentMode.GENERAL))
     with pytest.raises(ProviderNotImplementedError):
-        asyncio.run(bedrock.plan("x"))
+        asyncio.run(stub.plan("x"))
 
 
 def test_you_word_and_amount_do_not_make_a_listing() -> None:
