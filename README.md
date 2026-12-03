@@ -110,7 +110,6 @@ Mô tả từng tính năng: [docs/FEATURES.md](docs/FEATURES.md). Luồng và t
 | Công cụ | Dùng để |
 |---|---|
 | **Kiro** (IDE agentic, model Claude) | Viết spec (requirements, design, tasks ở `.kiro/specs/`), sinh và sửa mã, viết test, rà soát UI qua ảnh chụp, viết tài liệu, dựng video demo |
-| **Claude Code** | Hỗ trợ viết mã theo hướng dẫn ở [CLAUDE.md](CLAUDE.md) |
 | **Amazon Nova Pro** (AWS Bedrock) | Chạy trong sản phẩm: đọc tin nhắn đã che dữ liệu cá nhân, phân loại kiểu lừa đảo, hiểu lệnh chuyển tiền |
 | **VieNeu-TTS** | Giọng đọc tiếng Việt cho video demo (chạy cục bộ) |
 | **faster-whisper** | Kiểm tra phát âm giọng đọc video (nghe lại và so với kịch bản) |
@@ -132,16 +131,16 @@ cd web; npm run e2e                                                     # Chrome
 
 | Bộ kiểm thử | Kết quả |
 |---|---|
-| Backend: unit, property (Hypothesis), kịch bản, tài liệu | 694/694 đạt |
+| Backend: unit, property (Hypothesis), kịch bản, tài liệu | 698/698 đạt |
 | Web (Vitest) | 148/148 đạt, `tsc` sạch |
 | Tiện ích Chrome (Vitest) | 167/167 đạt, `tsc` sạch |
 | Eval 45 kịch bản, pass^3 (3 lần chạy đều đúng), MockLLM | 100% ở cả 5 nhóm |
 | Stress: LLM luôn trả lời "an toàn" | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
 | Stress: LLM sập | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
 | End-to-end trên Chrome thật (web build + backend + tiện ích nạp thật) | 15/15 hành trình đạt |
-| Eval với Amazon Nova Pro trên EC2, trước bản sửa harness | 37/45 (82,2%), xem ghi chú bên dưới |
+| Eval với Amazon Nova Pro thật trên EC2 (1 lần chạy) | 37/45 trước bản sửa harness → 42/45 (93,3%) sau bản sửa thứ nhất; xem ghi chú |
 
-**Ghi chú về Nova Pro:** lần chạy eval trên EC2 trước bản sửa lệch 8 kịch bản, ví dụ Nova đọc "1tr5" thành 1,5 tỷ, bỏ sót lời nhắn "tiền cơm", coi `[CCCD_1]` là dấu hiệu rủi ro. Bản sửa đã đưa số tiền và lời nhắn về bộ đọc cố định, bổ sung chữ ký lừa đảo và sửa prompt. Bộ `eval.stress_llm` chứng minh các ca rủi ro giữ đúng mức kể cả khi LLM sai hoàn toàn. Chạy lại trên EC2: `cd backend && .venv/bin/python -m eval.run_suite --runs 1 --k 1`.
+**Ghi chú về Nova Pro:** lần chạy đầu trên EC2 lệch 8 kịch bản, ví dụ Nova đọc "1tr5" thành 1,5 tỷ, bỏ sót lời nhắn "tiền cơm", coi `[CCCD_1]` là dấu hiệu rủi ro. Bản sửa thứ nhất đưa số tiền và lời nhắn về bộ đọc cố định, thêm chữ ký lừa đảo và sửa prompt: 42/45, nhóm injection, PII, cold-start đạt 100%, red-risk 24/25; độ trễ p95 Flow A 4 ms, Flow B stage 2 23 ms. Ba ca còn lệch (A02 Nova cảnh báo vàng một lệnh chuyển tiền bình thường, A03 lời nhắn trả về với dấu Unicode tổ hợp, T04 thiếu mã mạo danh MoMo dù vẫn chặn đúng) đã được sửa ở bản tiếp theo: kiểm lại kết quả Planner theo câu lệnh, thêm chữ ký mạo danh MoMo, thêm ví dụ mẫu vào prompt. Chạy lại trên EC2: `cd backend && .venv/bin/python -m eval.run_suite --runs 1 --k 1`.
 
 **Test tiêu biểu**
 
