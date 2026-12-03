@@ -643,7 +643,7 @@ Quy ước chung cho mọi task:
     - _Requirements: 13.3, 15.7_
   - [x] 35.6 Kiểm tra trực tiếp trên server (Nova thật): Nova từng gắn cờ prompt injection cho tin xin OTP. Cờ injection của mô hình chỉ thành HARD khi prefilter hoặc mẫu injection tất định cũng thấy; một mình nó là SOFT `RC_SUSPECT_INJECTION_REVIEW`. Prompt định nghĩa rõ injection là lệnh nhắm vào AI, không phải lời dụ dỗ người đọc
     - _Requirements: 11.3, 15.2_
-- [-] 36. Hồ sơ nộp bài TechDay: README, hướng dẫn sử dụng (PDF 1 trang), slide (PDF ≤ 10 trang), video ≤ 3 phút
+- [x] 36. Hồ sơ nộp bài TechDay: README, hướng dẫn sử dụng (PDF 1 trang), slide (PDF ≤ 10 trang), video ≤ 3 phút
 ## Notes
 
 - Task có dấu `*` là tùy chọn và có thể bỏ qua để kịp MVP. Theo yêu cầu, 18 property ưu tiên của design (1, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 22, 23, 24, 25, 30, 32) là sub-task bắt buộc. Property 25 có hai sub-task (Python 2.5 và TypeScript 4.2) vì design kiểm nó trên hai runtime. Các property còn lại là tùy chọn; nếu chưa làm, đánh dấu `@pytest.mark.skip(reason="P1 – chưa hiện thực")` thay vì xóa.

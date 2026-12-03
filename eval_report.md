@@ -1,7 +1,7 @@
 # Eval report
 
 - LLM provider: `mock`
-- Thời điểm: 2026-12-03T05:16:19+00:00
+- Thời điểm: 2026-12-03T05:44:42+00:00
 - Số lần chạy mỗi kịch bản (n): 3
 - k: 3
 - Số kịch bản: 45
