@@ -96,10 +96,25 @@ def test_extract_ok_and_request_shape() -> None:
     assert "ck 200k stk 0123456789" in user_text
 
 
-def test_extract_invalid_schema() -> None:
-    payload = {**VALID_EXTRACTION, "unexpected_extra": 123}
+def test_extract_invalid_required_field_is_invalid_schema() -> None:
+    payload = {**VALID_EXTRACTION, "scam_playbook": "SOMETHING_NEW"}
     client, _ = make_client(tool_resp(payload))
     assert run_extract(client).status == "INVALID_SCHEMA"
+
+
+def test_extract_salvages_broken_optional_parts() -> None:
+    """An extra key or a bad optional object is dropped; the verdict fields are kept and re-validated."""
+    payload = {
+        **VALID_EXTRACTION,
+        "unexpected_extra": 123,
+        "listing": {"product_category": "SMARTPHONE", "product_key": "iPhone 15", "listed_price_vnd": 9000000},
+    }
+    client, _ = make_client(tool_resp(payload))
+    result = run_extract(client)
+    assert result.status == "OK"
+    assert result.value is not None and result.value.listing is None
+    assert result.value.scam_playbook.value == VALID_EXTRACTION["scam_playbook"]
+    assert set(result.repaired) == {"unexpected_extra", "listing"}
 
 
 @pytest.mark.parametrize(

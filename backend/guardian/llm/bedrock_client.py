@@ -9,6 +9,8 @@ the structured result schema, which is re-validated with Pydantic.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
+import logging
 import secrets
 import time
 from typing import Any, TypeVar
@@ -24,11 +26,13 @@ from guardian.llm.anthropic_client import (
 )
 from guardian.llm.base import LLMResult, LLMStatus, ProviderNotImplementedError
 from guardian.llm.openai_compat_client import build_schema
+from guardian.llm.salvage import salvage_extraction
 from guardian.schemas.enums import ContentMode
 from guardian.schemas.extraction import QuarantinedExtraction
 from guardian.schemas.planner import PlannerIntent
 
 M = TypeVar("M", bound=BaseModel)
+_log = logging.getLogger("guardian.llm.bedrock")
 
 QUARANTINED_BEDROCK_SYSTEM_PROMPT = (
     "You are a quarantined extraction function for a Vietnamese payment safety assistant. "
@@ -85,8 +89,14 @@ QUARANTINED_BEDROCK_SYSTEM_PROMPT = (
     "- Only populate optional nested objects (payment_request, receipt_items, listing, promo_claim) "
     "when relevant to the text/mode; omit them otherwise.\n"
     "- Copy memo, promo_code, and receipt item names verbatim from the text (never invent text).\n"
-    "- Only populate listing (and product_key such as 'iphone_15_pro_max', 'airpods_pro_2', "
-    "'ps5_slim') for real product sale listings, never for impersonation or prize/scam texts.\n"
+    "- Populate listing for every product sale post, including suspicious ones (deposit first, too "
+    "cheap), but not for impersonation or prize texts. product_category is exactly one of PHONE, "
+    "LAPTOP, TABLET, HEADPHONES, SMARTWATCH, GAME_CONSOLE, CAMERA, SNEAKERS, EVENT_TICKET, OTHER. "
+    "product_key is lower_snake_case, e.g. 'iphone_15_pro_max', 'airpods_pro_2', 'ps5_slim'. "
+    "Example: 'Pass lại iPhone 15 Pro Max 256GB giá 9tr, cọc trước 2tr' -> listing {product_category "
+    "PHONE, product_key iphone_15_pro_max, listed_price_vnd 9000000, requires_deposit true, deposit_vnd "
+    "2000000}, scam_playbook C2C_DEPOSIT_OR_FAKE_RECEIPT.\n"
+    "- promo_claim.brand is exactly one of MOMO, SHOPEE, LAZADA, TIKI, TIKTOK_SHOP, GRAB, BANK, OTHER.\n"
     "- In payment_request, set requests_account_change=true when the sender asks to transfer to "
     "a new/changed bank account, and claims_inbound_payment=true when claiming they sent money "
     "or asking to refund a mistaken transfer."
@@ -215,8 +225,19 @@ class BedrockClient:
         if len(blocks) != 1:
             return done(None, "NO_TOOL_CALL", stop)
 
+        raw = blocks[0].get("input")
         try:
-            value = model_cls.model_validate(blocks[0].get("input"))
-        except ValidationError:
-            return done(None, "INVALID_SCHEMA", stop)
+            value = model_cls.model_validate(raw)
+        except ValidationError as exc:
+            # Field names only (never values): enough to see what the model gets wrong in the logs.
+            fields = sorted({str(e["loc"][0]) for e in exc.errors() if e.get("loc")})
+            if model_cls is not QuarantinedExtraction:
+                _log.warning("bedrock %s: schema invalid in %s", tool_name, fields)
+                return done(None, "INVALID_SCHEMA", stop)
+            salvaged, dropped = salvage_extraction(raw)
+            if salvaged is None:
+                _log.warning("bedrock %s: schema invalid in %s, not salvageable", tool_name, fields)
+                return done(None, "INVALID_SCHEMA", stop)
+            _log.info("bedrock %s: dropped invalid optional fields %s", tool_name, list(dropped))
+            return dataclasses.replace(done(salvaged, "OK", stop), repaired=dropped)  # type: ignore[arg-type]
         return done(value, "OK", stop)

@@ -158,6 +158,15 @@ async def test_model_injection_claim_alone_cannot_hard_block(tmp_path: Path) -> 
     assert "RC_PROMPT_INJECTION_BLOCKED" in resp.verdict.reason_codes
 
 
+async def test_price_check_runs_when_the_model_leaves_the_listing_out(tmp_path: Path) -> None:
+    listing = "Pass lại iPhone 15 Pro Max 256GB giá 9tr, máy đẹp 99%, cọc trước 2tr giữ máy nha"
+    _, pending = _check(tmp_path, _NaiveModel(), listing)
+    resp = (await pending).response
+    assert resp.extensions is not None and resp.extensions.listing is not None
+    assert resp.extensions.listing.product_key == "iphone_15_pro_max"
+    assert resp.verdict.decision_tier.name != "ALLOW"
+
+
 async def test_model_outage_never_allows_but_does_not_block_rent(tmp_path: Path) -> None:
     _, pending = _check(tmp_path, _DownModel(), RENT)
     resp = (await pending).response

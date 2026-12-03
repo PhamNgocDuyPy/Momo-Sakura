@@ -657,6 +657,10 @@ class FlowBOrchestrator:
                 value, QuarantinedExtraction
             ):
                 extraction = value
+                repaired = tuple(getattr(inner, "repaired", ()) or ())
+                if repaired:  # names only: which optional parts of the answer were invalid
+                    ctx.trace.record("stage", "llm_repaired", "ok", {"dropped": list(repaired)})
+                extraction = self._fill_from_rules(ctx, extraction, redacted, req.mode)
             elif status == "OK":
                 status = str(getattr(inner, "status", "UNKNOWN"))
         # Visible in /api/health so a silent model outage (bad schema, IAM, throttling) is noticed.
@@ -671,6 +675,30 @@ class FlowBOrchestrator:
                 heuristic = FALLBACK_EXTRACTION
             self._policy.apply_fallback_heuristic(ctx, heuristic)
         return extraction
+
+    @staticmethod
+    def _fill_from_rules(
+        ctx: RequestContext, extraction: QuarantinedExtraction, redacted: str, mode: ContentMode
+    ) -> QuarantinedExtraction:
+        """Listing, promotion and receipt details the model left out come from the deterministic rules.
+
+        Price check (F4), promo check (F5) and bill split (F3) are deterministic once these details exist,
+        so a model that skips or garbles them must not switch the feature off. Only empty slots are
+        filled; the model's own values are kept.
+        """
+        try:
+            rules = mock_extract(redacted, mode)
+        except Exception:  # noqa: BLE001 - the rules are best effort here
+            return extraction
+        fill = {
+            key: getattr(rules, key)
+            for key in ("listing", "promo_claim", "receipt_items")
+            if getattr(extraction, key) is None and getattr(rules, key) is not None
+        }
+        if not fill:
+            return extraction
+        ctx.trace.record("stage", "rules_fill", "ok", {"fields": sorted(fill)})
+        return extraction.model_copy(update=fill)
 
     async def _lookup_llm_entity(
         self,

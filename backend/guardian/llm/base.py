@@ -36,6 +36,7 @@ class LLMResult(Generic[T]):
     status: LLMStatus
     raw_stop_reason: str | None
     latency_ms: int
+    repaired: tuple[str, ...] = ()  # optional fields dropped by llm/salvage.py (names only)
 
 
 class LLMClient(Protocol):
