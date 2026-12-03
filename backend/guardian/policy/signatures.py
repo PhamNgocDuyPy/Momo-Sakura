@@ -17,6 +17,7 @@ from guardian.llm.mock_rules import detect_injection, normalize
 from guardian.policy.floors import Floor, HardSource
 from guardian.reason_codes import (
     RC_AUTHORITY_COERCION,
+    RC_BRAND_IMPERSONATION_MOMO,
     RC_CREDENTIAL_REQUEST,
     RC_FAKE_PROMO_REFUND,
     RC_FAKE_SHIPPER_RECALL,
@@ -123,6 +124,7 @@ _SECRECY = _kw(
 _ACCOUNT_CHANGE = _kw(
     r"doi (?:so )?(?:tai khoan|stk|tk)|(?:tai khoan|stk|tk) (?:moi|cu bi)|so (?:tai khoan|stk|tk) (?:khac|moi)"
 )
+_MOMO = _kw(r"momo|vi momo")
 _FREE = _kw(r"mien phi|khong mat phi|khong thu phi|0 phi")
 
 
@@ -164,6 +166,9 @@ def scan(redacted_text: str) -> list[SignatureHit]:
     paid = _FREE.sub(" ", t)
     if _REFUND.search(t) and _UPFRONT.search(paid) and _MONEY_ASK.search(paid):
         hits.append(SignatureHit("fake_refund_fee", _floor(RC_FAKE_PROMO_REFUND)))
+        # MoMo never charges a fee to hand out a prize: naming MoMo here is impersonation.
+        if _MOMO.search(t):
+            hits.append(SignatureHit("momo_impersonation", _floor(RC_BRAND_IMPERSONATION_MOMO)))
     if _REMOTE.search(t) and _BANKING.search(t):
         hits.append(SignatureHit("remote_control", _floor(RC_REMOTE_SCREEN_TAKEOVER)))
     shady = bool(_SHADY_LINK.search(t))

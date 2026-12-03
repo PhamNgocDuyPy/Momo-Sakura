@@ -639,6 +639,8 @@ Quy ước chung cho mọi task:
     - _Requirements: 13.3_
   - [x] 35.4 `eval/stress_llm.py`: chạy lại mọi kịch bản Flow B với mô hình luôn sai và mô hình sập; 21/21 ca rủi ro giữ đúng mức, 9/9 ca hợp lệ không bị chặn cứng
     - _Requirements: 33.5_
+  - [x] 35.5 Eval Nova Pro trên EC2 sau 35.1–35.4: 42/45. Sửa 3 ca còn lệch: Planner bị kiểm lại theo câu lệnh của người dùng (số tiền tất định, memo NFC phải nằm trong câu lệnh, A03); chữ ký trúng thưởng/hoàn tiền đòi phí nhân danh MoMo thêm `RC_BRAND_IMPERSONATION_MOMO` (T04); prompt Nova có ví dụ mẫu, lệnh chuyển tiền trần là NONE_DETECTED, UNKNOWN_SUSPICIOUS phải nêu được điểm lạ cụ thể (A02)
+    - _Requirements: 13.3, 15.7_
 - [-] 36. Hồ sơ nộp bài TechDay: README, hướng dẫn sử dụng (PDF 1 trang), slide (PDF ≤ 10 trang), video ≤ 3 phút
 ## Notes
 

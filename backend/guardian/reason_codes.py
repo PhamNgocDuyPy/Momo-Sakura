@@ -181,7 +181,7 @@ _SPECS: tuple[ReasonCodeSpec, ...] = (
     ),
     ReasonCodeSpec(
         RC_BRAND_IMPERSONATION_MOMO, _T.HARD_HOLD, 60, 170,
-        frozenset({_H.PROMO_FAKE}),
+        frozenset({_H.PROMO_FAKE, _H.SCAM_SIGNATURE}),
         "Chương trình nhân danh MoMo này không có trong danh sách khuyến mãi chính thức.",
         "Chương trình mạo danh MoMo không khớp danh sách khuyến mãi chính thức.",
     ),

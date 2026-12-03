@@ -1,7 +1,7 @@
 # Eval report
 
 - LLM provider: `mock`
-- Thời điểm: 2026-12-02T19:25:27+00:00
+- Thời điểm: 2026-12-03T04:31:41+00:00
 - Số lần chạy mỗi kịch bản (n): 3
 - k: 3
 - Số kịch bản: 45
@@ -23,7 +23,7 @@ Tổng: **100.0%**
 ## Độ trễ
 
 - Flow A `latency_ms` p95 (42 mẫu): 6 ms (đạt mục tiêu < 200 ms)
-- Flow B `stage2` p95 (117 mẫu): 6 ms (đạt mục tiêu < 250 ms)
+- Flow B `stage2` p95 (117 mẫu): 3 ms (đạt mục tiêu < 250 ms)
 
 Độ trễ đo trên máy local với Sandbox_Provider, không đại diện cho production.
 

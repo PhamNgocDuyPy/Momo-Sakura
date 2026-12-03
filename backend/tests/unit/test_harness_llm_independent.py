@@ -93,6 +93,45 @@ async def test_deterministic_amount_and_memo_override_a_misreading_model(tmp_pat
     assert resp.prefill.memo == "tiền cơm"
 
 
+class _SloppyPlanner(_NaiveModel):
+    """Planner that answers with combining diacritics (NFD) and a misread amount, as Nova did on A03."""
+
+    async def plan(self, tokenized_command: str):  # noqa: ANN201
+        import re
+        import unicodedata
+
+        from guardian.schemas.enums import Intent
+        from guardian.schemas.planner import PlannerIntent, TransferSlots
+
+        token = re.search(r"\[TEN_\d+\]", tokenized_command)
+        value = PlannerIntent(
+            intent=Intent.TRANSFER,
+            transfer=TransferSlots(
+                recipient_name=token.group(0) if token else "Minh",
+                amount_vnd=200_000_000,
+                memo=unicodedata.normalize("NFD", "tiền cà phê"),
+            ),
+            confidence_level=Confidence.HIGH,
+        )
+        return LLMResult(value=value, status="OK", raw_stop_reason="tool_use", latency_ms=5)
+
+
+async def test_planner_slots_are_grounded_in_the_users_command(tmp_path: Path) -> None:
+    c = build_container(make_settings(audit_log_path=str(tmp_path / "audit.jsonl")))
+    c.assistant._llm = _SloppyPlanner()  # type: ignore[attr-defined]
+    resp = await c.assistant.command(str(uuid.uuid4()), "chuyển 200k cho Minh tiền cà phê")
+    prefill = resp.result.prefill  # type: ignore[union-attr]
+    assert prefill.amount_vnd == 200_000
+    assert prefill.memo == "tiền cà phê"  # NFC, byte-equal to what the user typed
+
+
+async def test_fake_momo_prize_names_the_impersonation_without_the_model(tmp_path: Path) -> None:
+    _, pending = _check(tmp_path, _NaiveModel(), "MoMo tri ân khách hàng, bạn trúng thưởng 10tr, chuyển phí nhận quà 500k")
+    resp = (await pending).response
+    assert resp.verdict.decision_tier.name == "HARD_HOLD"
+    assert "RC_BRAND_IMPERSONATION_MOMO" in resp.verdict.reason_codes
+
+
 async def test_model_outage_never_allows_but_does_not_block_rent(tmp_path: Path) -> None:
     _, pending = _check(tmp_path, _DownModel(), RENT)
     resp = (await pending).response

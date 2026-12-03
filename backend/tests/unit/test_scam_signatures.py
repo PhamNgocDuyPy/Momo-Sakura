@@ -47,6 +47,7 @@ BENIGN = [
     "Ơ mình chuyển nhầm 200k cho bạn, bạn kiểm tra rồi chuyển lại giúp mình nhé",
     "Gửi tiết kiệm online lãi suất 6%/năm, ngân hàng cam kết bảo toàn vốn",
     "Shop đã nhận được tiền, cảm ơn bạn, mã đơn 2311",
+    "MoMo hoàn tiền 20k vào ví cho giao dịch thanh toán hóa đơn điện của bạn",
     "",
 ]
 

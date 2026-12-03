@@ -18,7 +18,8 @@ from guardian.features import contacts as contact_matcher
 from guardian.features.spend_query import compute as compute_spend
 from guardian.llm.base import LLMClient
 from guardian.llm.circuit_breaker import CircuitBreaker
-from guardian.llm.mock_rules import mock_plan
+from guardian.control_plane import grounding
+from guardian.llm.mock_rules import extract_memo, mock_plan, normalize, pick_amount
 from guardian.policy import templates_vi as tv
 from guardian.policy.engine import PolicyEngine
 from guardian.providers.base import Contact, WalletDataProvider
@@ -109,6 +110,7 @@ class AssistantService:
 
         intent = await self._plan(ctx, tokenized)
         intent = self._reverse_slots(intent, tokenizer)
+        intent = self._ground_slots(intent, text)
         result = self._route(intent)
         return AssistantCommandResponse(intent=intent, result=result, trace=ctx.trace.steps)
 
@@ -144,6 +146,25 @@ class AssistantService:
         memo = tokenizer.reverse(slots.memo)[:60] if slots.memo else None
         return intent.model_copy(
             update={"transfer": TransferSlots(recipient_name=name, amount_vnd=slots.amount_vnd, memo=memo)}
+        )
+
+    @staticmethod
+    def _ground_slots(intent: PlannerIntent, text: str) -> PlannerIntent:
+        """Harness for the Planner's transfer slots, checked against the user's own command.
+
+        The deterministic slang parser wins for the amount ("200k", "2 lít", "1tr5"). The memo is the
+        deterministic one when found, else the Planner's memo only if it appears in the command.
+        Every string is NFC so a model that answers with combining diacritics still matches.
+        """
+        slots = intent.transfer
+        if slots is None:
+            return intent
+        nfc, folded = normalize(text)
+        amount = pick_amount(nfc, folded) or slots.amount_vnd
+        memo = extract_memo(nfc, folded, 60) or grounding.ground_string(slots.memo, text)
+        name = grounding.normalize(slots.recipient_name) if slots.recipient_name else None
+        return intent.model_copy(
+            update={"transfer": TransferSlots(recipient_name=name or None, amount_vnd=amount, memo=memo)}
         )
 
     # ------------------------------------------------------------------ routing
