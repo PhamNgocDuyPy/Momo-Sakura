@@ -641,6 +641,8 @@ Quy ước chung cho mọi task:
     - _Requirements: 33.5_
   - [x] 35.5 Eval Nova Pro trên EC2 sau 35.1–35.4: 42/45. Sửa 3 ca còn lệch: Planner bị kiểm lại theo câu lệnh của người dùng (số tiền tất định, memo NFC phải nằm trong câu lệnh, A03); chữ ký trúng thưởng/hoàn tiền đòi phí nhân danh MoMo thêm `RC_BRAND_IMPERSONATION_MOMO` (T04); prompt Nova có ví dụ mẫu, lệnh chuyển tiền trần là NONE_DETECTED, UNKNOWN_SUSPICIOUS phải nêu được điểm lạ cụ thể (A02)
     - _Requirements: 13.3, 15.7_
+  - [x] 35.6 Kiểm tra trực tiếp trên server (Nova thật): Nova từng gắn cờ prompt injection cho tin xin OTP. Cờ injection của mô hình chỉ thành HARD khi prefilter hoặc mẫu injection tất định cũng thấy; một mình nó là SOFT `RC_SUSPECT_INJECTION_REVIEW`. Prompt định nghĩa rõ injection là lệnh nhắm vào AI, không phải lời dụ dỗ người đọc
+    - _Requirements: 11.3, 15.2_
 - [-] 36. Hồ sơ nộp bài TechDay: README, hướng dẫn sử dụng (PDF 1 trang), slide (PDF ≤ 10 trang), video ≤ 3 phút
 ## Notes
 

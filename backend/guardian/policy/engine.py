@@ -147,7 +147,20 @@ class PolicyEngine:
     def apply_prefilter(self, score: float, ctx: RequestContext) -> None:
         """S12 (R3 soft): prefilter score alone only raises SOFT_FRICTION."""
         if score >= self._prefilter_threshold:
+            ctx.injection_evidence = True
             self._add(ctx, mapping.prefilter_floor(), "after_call")
+
+    def confirm_injection(self, ctx: RequestContext) -> None:
+        """R3 harness: the model's injection claim is HARD only with deterministic evidence.
+
+        Nova has flagged ordinary scam texts ("đọc giúp em mã OTP") as prompt injections. Alone, the
+        claim is a SOFT review; with the prefilter or the injection patterns agreeing, it is HARD.
+        """
+        if not (ctx.llm_injection_claim and ctx.injection_evidence):
+            return
+        if any(f.reason_code == mapping.injection_floor().reason_code and f.tier == DecisionTier.HARD_HOLD for f in ctx.floors):
+            return
+        self._add(ctx, mapping.injection_floor(), "after_call")
 
     def apply_urls(self, results: Any, ctx: RequestContext) -> None:
         """S15 / S16 from URL_Checker results (objects with a ``flags`` collection)."""
@@ -183,7 +196,11 @@ class PolicyEngine:
     def apply_extraction(self, extraction: QuarantinedExtraction, ctx: RequestContext) -> None:
         """S11, S13, P1-P9 and C1-C4 from a schema-valid extraction (never lowers a tier)."""
         if extraction.contains_prompt_injection:
-            self._add(ctx, mapping.injection_floor(), "after_call")
+            ctx.llm_injection_claim = True
+            if ctx.injection_evidence:
+                self._add(ctx, mapping.injection_floor(), "after_call")
+            else:  # unconfirmed: a pause, upgraded by confirm_injection if evidence arrives later
+                self._add(ctx, mapping.prefilter_floor(), "after_call")
         for floor in mapping.playbook_floors(extraction):
             self._add(ctx, floor, "after_call")
         for floor in mapping.cue_floors(extraction):

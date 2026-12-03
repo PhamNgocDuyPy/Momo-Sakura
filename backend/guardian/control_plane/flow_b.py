@@ -33,7 +33,7 @@ from guardian.features.shop_checker import check_listing, parse_reference_prices
 from guardian.llm.base import LLMClient, LLMResult
 from guardian.llm.circuit_breaker import CircuitBreaker
 from guardian.policy import signatures
-from guardian.llm.mock_rules import detect_cues, extract_memo, mock_extract, normalize, pick_amount
+from guardian.llm.mock_rules import detect_cues, detect_injection, extract_memo, mock_extract, normalize, pick_amount
 from guardian.policy import mapping
 from guardian.policy.composer import ComposedVerdict, compose_verdict, ordered_reason_codes
 from guardian.policy.engine import RECIPIENT_RISK_TOOL, PolicyEngine
@@ -425,6 +425,7 @@ class FlowBOrchestrator:
 
         # 8. prefilter (thread) in parallel with the quarantined extraction
         prefilter_text = "\n".join(p for p in (text, _tag62_text(qr)) if p)
+        ctx.injection_evidence = detect_injection(*normalize(prefilter_text))
         prefilter_task = asyncio.ensure_future(
             call("prompt_guard_cpu_score", ctx, text=prefilter_text)
         )
@@ -461,6 +462,9 @@ class FlowBOrchestrator:
         llm_wait_ms = self._ms(started) - stage2_ms
 
         extraction = self._settle_llm(ctx, llm_outcome, redacted, req) if llm_task is not None else None
+        # Both the prefilter and the model have answered: a model injection claim backed by
+        # deterministic evidence becomes HARD (whichever of the two finished first).
+        self._policy.confirm_injection(ctx)
 
         # LLM-extracted account that the scan did not find: look it up too (never for OCR, R2)
         if extraction is not None and ctx.source_integrity != SourceIntegrity.OCR_UNCONFIRMED:

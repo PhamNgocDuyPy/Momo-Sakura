@@ -73,6 +73,7 @@ def test_p07_flow_b_floor_table(qr, score, hijack, flag_lists, extraction, amoun
     urls = [UrlCheckResult("http://x", "x.example", "x.example", frozenset(f)) for f in flag_lists]
     engine.after_call("check_urls", urls, ctx)
     engine.apply_extraction(extraction, ctx)
+    engine.confirm_injection(ctx)  # Flow B calls this once the prefilter and the model have answered
     engine.before_emit_flow_b(ctx, extraction=extraction, amount_vnd=amount, total_24h_vnd=total)
 
     codes = {f.reason_code for f in ctx.floors}
@@ -86,8 +87,12 @@ def test_p07_flow_b_floor_table(qr, score, hijack, flag_lists, extraction, amoun
     if score >= THRESHOLD:
         assert has(RC_SUSPECT_INJECTION_REVIEW, DecisionTier.SOFT_FRICTION)
         assert tier >= DecisionTier.SOFT_FRICTION
-    # Req 15.2: injection or hijack -> HARD, cooling 60.
-    if extraction.contains_prompt_injection or hijack:
+    # Req 15.2: confirmed injection (model claim + deterministic evidence) or hijack -> HARD, cooling 60.
+    # A model claim without evidence is a SOFT review: a model must not hard-block on its own say-so.
+    if extraction.contains_prompt_injection and not (hijack or score >= THRESHOLD):
+        assert has(RC_SUSPECT_INJECTION_REVIEW, DecisionTier.SOFT_FRICTION)
+        assert tier >= DecisionTier.SOFT_FRICTION
+    if (extraction.contains_prompt_injection and score >= THRESHOLD) or hijack:
         assert has(RC_PROMPT_INJECTION_BLOCKED, DecisionTier.HARD_HOLD)
         assert tier == DecisionTier.HARD_HOLD
         assert REGISTRY[RC_PROMPT_INJECTION_BLOCKED].cooling_off == 60

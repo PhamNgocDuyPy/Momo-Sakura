@@ -48,6 +48,9 @@ class RequestContext:
     explicit_consent_flag: bool = False
     client_time: datetime | None = None
     debug: DebugOverrides | None = None
+    # R3 harness: deterministic injection evidence (prefilter or patterns) and the model's claim.
+    injection_evidence: bool = False
+    llm_injection_claim: bool = False
 
     @classmethod
     def create(

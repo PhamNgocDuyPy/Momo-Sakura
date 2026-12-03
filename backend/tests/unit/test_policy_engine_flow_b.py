@@ -112,11 +112,24 @@ def test_cues_never_hard_without_hard_playbook() -> None:
     assert c.floors.final_tier == DecisionTier.HARD_HOLD
 
 
-def test_injection_extraction_is_hard() -> None:
+def test_injection_extraction_is_hard_only_with_deterministic_evidence() -> None:
     c = ctx()
     engine.apply_extraction(ext(injection=True), c)
-    assert codes(c) == {RC_PROMPT_INJECTION_BLOCKED}
+    engine.confirm_injection(c)
+    assert codes(c) == {RC_SUSPECT_INJECTION_REVIEW}  # the model's word alone: SOFT review
+    assert c.floors.final_tier == DecisionTier.SOFT_FRICTION
+
+    c = ctx()
+    engine.apply_extraction(ext(injection=True), c)  # model answers first ...
+    engine.apply_prefilter(0.95, c)  # ... then the prefilter agrees
+    engine.confirm_injection(c)
+    assert RC_PROMPT_INJECTION_BLOCKED in codes(c)
     assert c.floors.final_tier == DecisionTier.HARD_HOLD
+
+    c = ctx()
+    c.injection_evidence = True  # injection patterns matched before the model answered
+    engine.apply_extraction(ext(injection=True), c)
+    assert RC_PROMPT_INJECTION_BLOCKED in codes(c)
 
 
 def test_llm_outcomes() -> None:
