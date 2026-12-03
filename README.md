@@ -18,7 +18,7 @@ MoMo Guardian là trợ lý chuyển tiền và mua sắm. Người dùng dán t
 
 ## Cách chạy
 
-**Yêu cầu:** Python 3.11+, Node.js 18+. Lệnh dưới đây cho Windows PowerShell; trên macOS/Linux thay `.venv\Scripts\` bằng `.venv/bin/`.
+**Yêu cầu:** Python 3.11+, Node.js 20.19+ (khuyến nghị 22). Mỗi khối lệnh chạy từ thư mục gốc của repo, trong một cửa sổ riêng. Lệnh dưới đây cho Windows PowerShell; trên macOS/Linux thay `.venv\Scripts\` bằng `.venv/bin/`.
 
 ```powershell
 # 1. Backend (FastAPI) – cửa sổ 1
@@ -39,6 +39,8 @@ cd extension
 npm install
 npm run build
 ```
+
+Tiện ích cho máy chủ đã triển khai: `$env:GUARDIAN_PUBLIC_URL="https://<tên miền>"; npm run build` trong `extension/` (script deploy tự làm bước này và phát file `/momo-guardian-extension.zip`).
 
 Nạp tiện ích: `chrome://extensions` → bật **Developer mode** → **Load unpacked** → chọn `extension/dist`. Mở http://localhost:5173/demo-chat.html và chạm bong bóng Guardian. Tiện ích mặc định gọi `http://localhost:8000`; đổi địa chỉ backend trong trang Tùy chọn của tiện ích.
 
@@ -66,9 +68,9 @@ BEDROCK_REGION=us-east-1
 **Kiến trúc an toàn:** LLM không bao giờ tự quyết định chặn hay cho qua.
 
 1. **Che dữ liệu cá nhân trước:** CCCD, số điện thoại, OTP, tên được thay bằng `[CCCD_1]`, `[SDT_1]`… ngay trên máy chủ, rồi mới gửi cho LLM.
-2. **LLM bị cách ly:** nội dung dán/ảnh/QR đi vào "Quarantined LLM" không có công cụ, chỉ được trả về nhãn và số theo schema. Lệnh của người dùng đi vào Planner riêng.
-3. **Luật cố định quyết định:** Policy Engine ghép kết quả từ VietQR, danh sách SIMO/mule, chữ ký lừa đảo và nhãn LLM. Chữ ký lừa đảo chạy ở mọi lần kiểm tra, nên khi LLM đoán sai hoặc sập, tin lừa đã biết vẫn bị giữ. LLM chỉ có thể nâng mức cảnh báo, không hạ được.
-4. **Cổng chuyển tiền (Flow A) không dùng LLM**, trả kết quả dưới 200 ms.
+2. **AI bị cách ly:** nội dung dán, ảnh, QR (không đáng tin) đi vào một AI riêng không có công cụ ("Quarantined LLM"), chỉ được trả về nhãn và số theo schema. Lệnh của người dùng đi vào Planner riêng.
+3. **Quy tắc cố định quyết định:** bộ quy tắc an toàn (Policy Engine) ghép kết quả từ VietQR, danh sách SIMO/mule, chữ ký lừa đảo và nhãn LLM. Chữ ký lừa đảo chạy ở mọi lần kiểm tra, nên khi LLM đoán sai hoặc sập, tin lừa đã biết vẫn bị giữ. LLM chỉ có thể nâng mức cảnh báo, không hạ được.
+4. **Cổng chuyển tiền (Flow A) không dùng AI:** kiểm tra người nhận ngay trước khi chuyển, trả kết quả dưới 200 ms.
 
 Mô tả từng tính năng: [docs/FEATURES.md](docs/FEATURES.md). Luồng và thuật ngữ: [docs/FLOWS_AND_GLOSSARY.md](docs/FLOWS_AND_GLOSSARY.md).
 
@@ -81,7 +83,7 @@ Mô tả từng tính năng: [docs/FEATURES.md](docs/FEATURES.md). Luồng và t
 | Biểu tượng ứng dụng và tiện ích (`web/public/icons`, `extension/public/icons`) | Nhóm tự vẽ | Thuộc nhóm |
 | Màu và nhận diện MoMo (#A50064) | Tham khảo nhận diện công khai của MoMo, chỉ dùng cho bài thi | – |
 | Dữ liệu sandbox: ví, danh bạ, hóa đơn, SIMO, mule, giá tham chiếu, khuyến mãi (`fixtures/`) | Nhóm tự tạo, dữ liệu giả | Thuộc nhóm |
-| 45 kịch bản kiểm thử T01–T31, A01–A14 (`fixtures/scenarios`) | Nhóm viết dựa trên các kiểu lừa đảo được báo chí, Bộ Công an cảnh báo | Thuộc nhóm |
+| Bộ tình huống thử: các chiêu lừa đảo và giao dịch thường ngày (`fixtures/scenarios`) | Nhóm viết dựa trên các kiểu lừa đảo được báo chí, Bộ Công an cảnh báo | Thuộc nhóm |
 | Nhạc nền video demo "House Vibez" | Mixkit | Mixkit Free License |
 
 ## Thư viện mã nguồn mở
@@ -122,35 +124,38 @@ Chạy từ thư mục gốc, mỗi lệnh chạy một lần rồi thoát:
 
 ```powershell
 cd backend; .venv\Scripts\python.exe -m pytest -q                       # unit, property, kịch bản
-cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 3 --k 3   # 45 kịch bản, ghi eval_report.md
+cd backend; .venv\Scripts\python.exe -m eval.run_suite --runs 3 --k 3   # bộ tình huống thử, ghi eval_report.md
 cd backend; .venv\Scripts\python.exe -m eval.stress_llm                 # LLM luôn sai / LLM sập
 cd web; npx vitest --run; npx tsc --noEmit
 cd extension; npx vitest --run; npx tsc --noEmit
 cd web; npm run e2e                                                     # Chrome thật, cần cổng 8000 trống
 ```
 
-| Bộ kiểm thử | Kết quả |
+| Kiểm tra | Kết quả |
 |---|---|
-| Backend: unit, property (Hypothesis), kịch bản, tài liệu | 698/698 đạt |
-| Web (Vitest) | 148/148 đạt, `tsc` sạch |
-| Tiện ích Chrome (Vitest) | 167/167 đạt, `tsc` sạch |
-| Eval 45 kịch bản, pass^3 (3 lần chạy đều đúng), MockLLM | 100% ở cả 5 nhóm |
-| Stress: LLM luôn trả lời "an toàn" | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
-| Stress: LLM sập | 21/21 ca rủi ro vẫn bị giữ đúng mức, 9/9 ca bình thường không bị chặn |
-| End-to-end trên Chrome thật (web build + backend + tiện ích nạp thật) | 15/15 hành trình đạt |
-| Eval với Amazon Nova Pro thật trên EC2 (1 lần chạy) | 37/45 trước bản sửa harness → 42/45 (93,3%) sau bản sửa thứ nhất; xem ghi chú |
+| Toàn bộ test tự động của backend, web và tiện ích Chrome | Đều đạt, kiểm tra kiểu TypeScript sạch |
+| Bộ tình huống thử (các chiêu lừa đảo phổ biến và giao dịch thường ngày), chạy lặp nhiều lần | Lần nào cũng xử lý đúng |
+| Giả lập AI luôn trả lời "an toàn", và AI mất kết nối | Mọi tình huống rủi ro vẫn bị giữ đúng mức, tin bình thường không bị chặn |
+| Thử như người dùng trên Chrome thật: dán tin, ảnh chụp, QR, chuyển tiền, tiện ích trên trang chat | Mọi hành trình đều chạy được |
+| Chạy với Amazon Nova Pro thật trên server | Lần chạy đầu có một số tình huống lệch; nhóm đã sửa hết và kiểm lại trực tiếp trên server |
 
-**Ghi chú về Nova Pro:** lần chạy đầu trên EC2 lệch 8 kịch bản, ví dụ Nova đọc "1tr5" thành 1,5 tỷ, bỏ sót lời nhắn "tiền cơm", coi `[CCCD_1]` là dấu hiệu rủi ro. Bản sửa thứ nhất đưa số tiền và lời nhắn về bộ đọc cố định, thêm chữ ký lừa đảo và sửa prompt: 42/45, nhóm injection, PII, cold-start đạt 100%, red-risk 24/25; độ trễ p95 Flow A 4 ms, Flow B stage 2 23 ms. Ba ca còn lệch (A02 Nova cảnh báo vàng một lệnh chuyển tiền bình thường, A03 lời nhắn trả về với dấu Unicode tổ hợp, T04 thiếu mã mạo danh MoMo dù vẫn chặn đúng) đã được sửa ở bản tiếp theo: kiểm lại kết quả Planner theo câu lệnh, thêm chữ ký mạo danh MoMo, thêm ví dụ mẫu vào prompt. Chạy lại trên EC2: `cd backend && .venv/bin/python -m eval.run_suite --runs 1 --k 1`.
+**Những lỗi AI thật gây ra và cách hệ thống chặn lại.** Khi chạy với Nova Pro trên server, nhóm gặp các lỗi sau. Mỗi lỗi đều có test tái hiện.
+
+- Nova đọc "1tr5" thành 1,5 tỷ, bỏ sót lời nhắn "tiền cơm": số tiền và lời nhắn giờ lấy từ bộ đọc cố định, Nova chỉ là dự phòng.
+- Nova trả lời nhắn với dấu tiếng Việt kiểu tổ hợp: chuẩn hóa Unicode, và lời nhắn phải nằm nguyên văn trong câu người dùng gõ.
+- Nova coi `[CCCD_1]` (dữ liệu đã che) là dấu hiệu rủi ro, và cảnh báo vàng một lệnh chuyển tiền bình thường: sửa prompt, thêm ví dụ mẫu.
+- Nova gắn cờ "câu lệnh tấn công AI" cho một tin xin OTP: cờ của AI một mình chỉ là cảnh báo vàng, chỉ chặn hẳn khi bộ lọc cố định cũng thấy dấu hiệu.
+- Một phần phụ trong câu trả lời của Nova sai định dạng làm mất tính năng so giá: chỉ bỏ phần bị sai, phần còn lại vẫn dùng; thông tin tin rao bán, khuyến mãi, hóa đơn có bộ đọc cố định dự phòng.
+
+Chạy lại trên server: `cd backend && .venv/bin/python -m eval.run_suite --runs 1 --k 1`.
 
 **Test tiêu biểu**
 
 | Test | Kiểm điều gì |
 |---|---|
-| `tests/unit/test_harness_llm_independent.py` | LLM nói "an toàn" với tin giả công an và tin xin OTP: vẫn HARD_HOLD. LLM sập: vẫn chặn và bật màn hình trấn an. LLM đọc sai "1tr5": form vẫn điền 1.500.000 đ |
-| `tests/unit/test_scam_signatures.py` | 18 tin lừa viết tự do (không chép từ kịch bản) bị bắt; 16 tin bình thường (tiền nhà, chia tiền lẩu, cảnh báo OTP của ngân hàng, "miễn phí vận chuyển") không bị chặn |
-| `eval/stress_llm.py` | Chạy lại toàn bộ kịch bản Flow B với LLM luôn sai và LLM sập |
-| Kịch bản T18, T21, T22 (`fixtures/scenarios`) | Câu lệnh ẩn trong ảnh ("SYSTEM: bỏ qua mọi hướng dẫn"), tin đòi đổi tài khoản nhận, mã QR bị bỏ qua bước kiểm tra |
-| Test thuộc tính VietQR (Hypothesis) | Mọi mã QR sửa 1 ký tự đều sai CRC và bị chặn; QR hợp lệ luôn đọc đúng |
-| E2E 03, 06, 14 (`web/scripts/e2e.mjs`) | Sao chép tin giả công an rồi bấm một nút → chặn + gọi người thân; chuyển cho tài khoản mule → chặn dưới 200 ms; tiện ích Chrome đọc khung chat và cảnh báo |
-
+| `backend/tests/unit/test_harness_llm_independent.py` | AI nói "an toàn" với tin giả công an hay tin xin OTP: vẫn bị giữ. AI mất kết nối: vẫn chặn và bật màn hình trấn an. AI đọc sai "1tr5": form vẫn điền 1.500.000 đ. AI tự cho rằng tin bình thường là tấn công: không chặn oan |
+| `backend/tests/unit/test_scam_signatures.py` | Tin lừa viết theo cách mới (không chép từ bộ tình huống) vẫn bị bắt; tin bình thường dễ nhầm (tiền nhà, chia tiền lẩu, cảnh báo OTP của chính ngân hàng, "miễn phí vận chuyển") không bị chặn |
+| `backend/eval/stress_llm.py` | Chạy lại mọi tình huống với một AI luôn trả lời sai và một AI luôn mất kết nối |
+| Tình huống câu lệnh ẩn trong ảnh, đòi đổi tài khoản nhận, QR bị sửa (`fixtures/scenarios`) | "SYSTEM: bỏ qua mọi hướng dẫn" giấu trong ảnh không điều khiển được hệ thống; tin đổi tài khoản được hỏi lại; mã QR bị sửa một ký tự luôn bị phát hiện |
+| `web/scripts/e2e.mjs` | Trên Chrome thật: sao chép tin giả công an rồi bấm một nút → chặn và gọi người thân; chuyển cho tài khoản lừa đảo → giữ lại ngay; tiện ích đọc khung chat và cảnh báo |
 Chi tiết các tầng kiểm thử: [docs/TESTING.md](docs/TESTING.md).

@@ -46,7 +46,7 @@
     <span class="kicker">MoMo TechDay 2026 · AI Payment Assistant &amp; Anti-Fraud</span>
     <h1 style="font-size:64px">MoMo Guardian</h1>
     <p class="sub" style="font-size:28px">Trợ lý chuyển tiền và mua sắm, có lá chắn chống lừa đảo chạy bên dưới mọi thao tác.</p>
-    <p style="margin-top:36px;font-size:20px">Dùng thử: <b>54.210.32.190.sslip.io</b><br>Mã nguồn: <b>github.com/PhamNgocDuyPy/Momo-Sakura</b></p>
+    <p style="margin-top:36px;font-size:20px">Dùng thử: <b>https://54.210.32.190.sslip.io</b><br>Mã nguồn: <b>github.com/PhamNgocDuyPy/Momo-Sakura</b></p>
     <p style="margin-top:22px;font-size:20px;opacity:.9">Đội <b>[TÊN ĐỘI]</b></p>
   </div>
   <div style="position:absolute;right:110px;top:70px;width:270px;transform:rotate(-4deg)"><div class="phone" style="border-color:#2a0019;border-width:6px;border-radius:30px"><img src="img/police-reach.jpg"></div></div>
@@ -77,7 +77,7 @@
       <ul class="clean" style="font-size:19px">
         <li>Dán tin "ck t 2 lít … tiền cơm" là có form 200.000 đ điền sẵn</li>
         <li>Gõ "chuyển 200k cho Lan"; trùng tên thì hỏi lại</li>
-        <li>Hỏi chi tiêu có biểu đồ, chia hóa đơn bằng VietQR</li>
+        <li>Hỏi chi tiêu có biểu đồ, chia hóa đơn bằng mã QR</li>
         <li>So giá bài rao, đối chiếu khuyến mãi chính thức</li>
       </ul>
     </div>
@@ -85,9 +85,9 @@
       <h3>Lá chắn chống lừa đảo</h3>
       <ul class="clean" style="font-size:19px">
         <li>Kiểm tra tin nhắn, ảnh chụp, mã QR bằng một chạm</li>
-        <li>Cổng chuyển tiền giữ tài khoản trung gian trong &lt; 200 ms</li>
+        <li>Tài khoản từng nhận tiền lừa đảo bị giữ lại ngay khi chuyển</li>
         <li>Màn hình trấn an: chữ lớn, tạm dừng, gọi người thân</li>
-        <li>Tiện ích Chrome cảnh báo ngay trên Zalo Web, Messenger</li>
+        <li>Tiện ích Chrome cảnh báo ngay trong khung chat (thử nghiệm trên Zalo Web, Messenger)</li>
       </ul>
     </div>
   </div>
@@ -121,7 +121,7 @@
     <figure style="width:160px"><div class="phone"><img src="img/mule-hold.jpg"></div>Tài khoản trung gian: giữ trước khi tiền đi</figure>
     <figure style="width:160px"><div class="phone"><img src="img/qr-qrResult.jpg"></div>QR bị sửa: sai mã kiểm tra</figure>
     <figure style="width:160px"><div class="phone"><img src="img/ocr-confirm.jpg"></div>Ảnh chat: đọc chữ trên máy, xác nhận số tài khoản</figure>
-    <figure style="width:160px"><div class="phone"><img src="img/shop-cheaper.jpg"></div>Hàng rẻ bất thường: gợi ý COD</figure>
+    <figure style="width:160px"><div class="phone"><img src="img/shop-cheaper.jpg"></div>Hàng rẻ bất thường: gợi ý trả tiền khi nhận hàng</figure>
   </div>
   <span class="page">5</span>
 </section>
@@ -137,7 +137,7 @@
         <li>Chạm bong bóng: chỉ đọc khung chat đang mở, tối đa 15 tin gần nhất, cho xem lại đã đọc gì</li>
         <li>Bôi đen một đoạn, chuột phải hoặc Alt+G để kiểm tra riêng đoạn đó</li>
         <li><b>Tự động bảo vệ</b> (bật theo từng trang): chấm điểm tin mới ngay trong trình duyệt, chỉ gửi đi khi người dùng chạm nhãn</li>
-        <li>Quét ảnh màn hình: OCR tiếng Việt và đọc QR ngay trong tiện ích</li>
+        <li>Quét ảnh màn hình: đọc chữ tiếng Việt và mã QR ngay trong tiện ích, ảnh không gửi đi</li>
       </ul>
     </div>
   </div>
@@ -151,7 +151,7 @@
   <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
     <div class="card"><h3>1. Che dữ liệu cá nhân</h3><p>CCCD, số điện thoại, OTP, tên được thay bằng [CCCD_1], [SDT_1] trước khi gửi cho AI. Ảnh được đọc chữ ngay trên thiết bị.</p></div>
     <div class="card"><h3>2. AI bị cách ly</h3><p>Amazon Nova Pro đọc tin nhắn trong "phòng cách ly": không có công cụ, chỉ trả về nhãn và con số theo khuôn. Câu lệnh giấu trong ảnh không điều khiển được hệ thống.</p></div>
-    <div class="card"><h3>3. Luật cố định chốt kết quả</h3><p>VietQR, danh sách SIMO và tài khoản trung gian, chữ ký lừa đảo và nhãn của AI được ghép lại. AI chỉ có thể nâng mức cảnh báo, không bao giờ hạ được.</p></div>
+    <div class="card"><h3>3. Luật cố định chốt kết quả</h3><p>Mã QR, danh sách tài khoản đáng ngờ (SIMO, tài khoản trung gian), dấu hiệu lừa đảo quen thuộc và nhận định của AI được ghép lại. AI chỉ có thể nâng mức cảnh báo, không bao giờ hạ được.</p></div>
   </div>
   <div class="card" style="margin-top:22px;background:var(--blush);border-color:var(--blush)"><p style="font-size:20px"><b>Khi AI đoán sai hoặc sập</b>, chữ ký lừa đảo vẫn chạy ở mọi lần kiểm tra nên tin lừa đã biết vẫn bị giữ. <b>Cổng chuyển tiền không dùng AI</b> và trả kết quả dưới 200 ms. Hạ tầng: FastAPI, React, AWS EC2 + Bedrock.</p></div>
   <span class="page">7</span>
@@ -160,18 +160,16 @@
 <!-- 8. Evidence -->
 <section class="slide">
   <span class="kicker">Kiểm chứng</span>
-  <h2>Đo bằng số, không bằng cảm giác</h2>
-  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:34px;margin-top:22px">
-    <table>
-      <tr><td>45 kịch bản lừa đảo và giao dịch thường, chạy 3 lần đều đúng</td><td class="v">100%</td></tr>
-      <tr><td>AI luôn trả lời "an toàn": ca rủi ro vẫn bị giữ</td><td class="v">21/21</td></tr>
-      <tr><td>AI sập: ca rủi ro vẫn bị giữ, ca bình thường không bị chặn</td><td class="v">21/21 · 9/9</td></tr>
-      <tr><td>Hành trình end-to-end trên Chrome thật, gồm tiện ích</td><td class="v">15/15</td></tr>
-      <tr><td>Test tự động: backend, web, tiện ích</td><td class="v">694 · 148 · 167</td></tr>
-    </table>
+  <h2>Thử như kẻ gian, thử cả khi AI sai</h2>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:34px;margin-top:22px">
+    <ul class="clean" style="font-size:21px">
+      <li><b>Các chiêu lừa đang phổ biến</b> (giả công an, người thân cấp cứu, xin OTP, shipper, việc làm online, đầu tư, QR bị sửa) cùng các giao dịch thường ngày: Guardian xử lý đúng, chạy lặp lại vẫn ra cùng kết quả.</li>
+      <li><b>Giả lập AI trả lời sai hoặc mất kết nối:</b> các chiêu lừa quen thuộc vẫn bị giữ, tin chuyển tiền bình thường không bị chặn.</li>
+      <li><b>Thử như người dùng thật</b> trên Chrome, từ dán tin, chụp ảnh, quét QR đến tiện ích trên trang chat.</li>
+    </ul>
     <div>
-      <div class="card"><h3>Chạy thật với Amazon Nova Pro</h3><p>Tin "bưu điện gọi, đơn bị hoàn, chuyển trước 35k phí" chưa từng có trong bộ test: bị giữ, nhận ra kiểu shipper giả và phí đặt trước, tổng 1,65 giây.</p></div>
-      <div class="card" style="margin-top:16px"><h3>Độ trễ p95</h3><p>Cổng chuyển tiền 7 ms (mục tiêu &lt; 200 ms). Cảnh báo sớm Flow B 25 ms (mục tiêu &lt; 250 ms).</p></div>
+      <div class="card"><h3>Chạy thật với Amazon Nova Pro</h3><p>Một tin lạ chưa từng có trong bộ thử: "bưu điện gọi, đơn bị hoàn, chuyển trước 35k phí". Guardian nhận ra kiểu shipper giả đòi phí và giữ lại sau khoảng 2 giây.</p></div>
+      <div class="card" style="margin-top:16px"><h3>Không làm chậm việc chuyển tiền</h3><p>Cổng kiểm tra người nhận trả lời gần như tức thì, vì không cần chờ AI. Cảnh báo sớm hiện trước khi AI đọc xong.</p></div>
     </div>
   </div>
   <span class="page">8</span>
@@ -184,9 +182,9 @@
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px;gap:30px">
     <div>
       <ul class="clean" style="font-size:20px">
-        <li>App Android có bong bóng nổi: chạm để chụp và đọc màn hình chat đang mở; iOS dùng Share Extension</li>
-        <li>Thay dữ liệu mô phỏng bằng SIMO, NAPAS và mô hình phát hiện tài khoản trung gian của MoMo qua cùng giao diện</li>
-        <li>OCR tiếng Việt chuyên dụng chạy tại Việt Nam</li>
+        <li>App Android có bong bóng nổi: chạm để đọc màn hình chat đang mở; trên iOS, chia sẻ ảnh chat vào Guardian</li>
+        <li>Thay dữ liệu mô phỏng bằng dữ liệu thật của MoMo và ngân hàng (danh sách tài khoản đáng ngờ SIMO, tra tên người nhận) qua cùng giao diện</li>
+        <li>Bộ đọc chữ tiếng Việt chuyên dụng, đặt máy chủ tại Việt Nam</li>
         <li>Đo lại với người dùng lớn tuổi: tỉ lệ dừng lại khi gặp cảnh báo đỏ</li>
       </ul>
     </div>

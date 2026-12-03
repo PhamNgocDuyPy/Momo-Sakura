@@ -14,9 +14,11 @@ const jobs = [
   { html: "slides.html", pdf: "MoMo-Guardian-Slide.pdf", opts: { width: "1280px", height: "720px" } },
 ];
 
+// `node build.mjs slides` builds only the jobs whose HTML name contains an argument.
+const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: "chromium" });
 try {
-  for (const job of jobs) {
+  for (const job of jobs.filter((j) => !only.length || only.some((o) => j.html.includes(o)))) {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(resolve(here, job.html)).href, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
